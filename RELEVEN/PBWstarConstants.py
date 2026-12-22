@@ -481,7 +481,12 @@ class PBWstarConstants:
         # If we haven't made this label yet, do it
         if label not in self.cv[category]:
             # We have to create the node, possibly attaching it to a superclass
-            cv_uri = self.make_uri(category, label)
+            class_iri = self.graph.namespace_manager.expand_curie(nodeclass)
+            if class_iri is None:
+                raise ValueError(
+                    f"Tried to hash {nodeclass} which doesn't exist in the graph namespace manager."
+                )
+            cv_uri = self.make_uri(class_iri, label)
             litlabel = Literal(label, lang='en')
             sparql = f"""{cv_uri.n3()} a {nodeclass} ; {self.label_n3} {litlabel.n3()} ."""
             self.update(sparql)
