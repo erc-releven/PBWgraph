@@ -477,25 +477,26 @@ class graphimportSTAR:
         a {c.get_label('E15')} .\n"""
         real_assertions = [pub_e15]
 
-        if text_id is None:
-            # We are dealing with a secondary source. Assert a publication creation instead of a
-            # text (expression) creation, with the editors; we will have to go back later and say that this
-            # depended on another work (the primary source).
-            ec_uri = c.make_uri(c.entitylabels['F28'], edition_id, str(editors))
-            a1, sparql_a1 = self.create_assertion_sparql('a1', 'R17', ec_uri, publ_uri, editors, publ_uri)
-            a2, sparql_a2 = self.create_assertion_sparql('a2', 'P14', ec_uri, editors, editors, publ_uri)
-            sparql += f"    {ec_uri.n3()} a {c.get_label('F28')} .\n"
-            sparql += sparql_a1 + sparql_a2
-            real_assertions.extend([a1, a2])
-        else:
+        # We are dealing in all cases with a published source, whether an edition of a primary source or
+        # a secondary source. Assert a creation of the publication by the editors, with authority being the
+        # PBW reader and source being the edition's title page.
+        ec_uri = c.make_uri(c.entitylabels['F28'], edition_id, str(editors))
+        titlepage_uri = c.make_uri(str(publ_uri), 'title page')
+        a1, sparql_a1 = self.create_assertion_sparql('a1', 'R17', ec_uri, publ_uri, pbw_authority, titlepage_uri)
+        a2, sparql_a2 = self.create_assertion_sparql('a2', 'P14', ec_uri, editors, pbw_authority, titlepage_uri)
+        sparql += f"    {ec_uri.n3()} a {c.get_label('F28')} .\n"
+        sparql += f"    {titlepage_uri.n3()} {c.label_n3} {Literal('title page').n3()} ; a {c.get_label('E33')} .\n"
+        sparql += sparql_a1 + sparql_a2
+        real_assertions.extend([a1, a2])
+        if text_id is not None:
             # We are dealing with a primary source, so we need to make a bunch of assertions.
             # First, the editors assert that the edition (that is, the publication) belongs to
-            # the work; the source for this is, well, the edition.
+            # the work; the source for this is, well, the edition. Or its title page anyway.
             work_uri = c.make_uri(c.entitylabels['F2T'], text_id, 'https://r11.eu/')
             sparql += f"""    {work_uri.n3()} {c.label_n3} {Literal(text_id).n3()} ; a {c.get_label('F2T')} .\n"""
-            a1, sparql_a1 = self.create_assertion_sparql('a1', 'R76', publ_uri, work_uri, editors, publ_uri)
-            sparql += sparql_a1
-            real_assertions.append(a1)
+            a3, sparql_a3 = self.create_assertion_sparql('a3', 'R76', publ_uri, work_uri, editors, titlepage_uri)
+            sparql += sparql_a3
+            real_assertions.append(a3)
 
             # Now we need to see if authorship has to be asserted.
             author = self.get_author_node(self.constants.author(sourcekey))
@@ -503,9 +504,10 @@ class graphimportSTAR:
                 # Make the assertions that the author authored the work. If we have a factoid,
                 # then the authority for this assertion is the factoid's primary referent.
                 # Otherwise, the authority (for now) is the editor.
-                # If we don't have a specific reference for the claim, we just use the edition (again).
+                # If we don't have a specific reference for the claim, we just use the title
+                # page of the edition (again).
                 aship_authority = editors
-                aship_source_uri = publ_uri
+                aship_source_uri = titlepage_uri
                 has_srcref = False
 
                 if 'factoid' in workinfo:
@@ -552,21 +554,21 @@ class graphimportSTAR:
                     # respective edition. We have no further source or evidence of this, apart from the DB
                     # record that will get documented via an E31 link.
                     # n.b. We will need to fix/change this manually for non-factoid provenance!
-                    a2, sparql_a2 = self.create_assertion_sparql('a2', 'R15', publ_uri, aship_source_uri,
+                    a4, sparql_a4 = self.create_assertion_sparql('a4', 'R15', publ_uri, aship_source_uri,
                                                                   pbw_authority)
-                    sparql += sparql_a2
-                    real_assertions.append(a2)
+                    sparql += sparql_a4
+                    real_assertions.append(a4)
 
                 # We have now dealt with extracting information from some relevant authorship factoid, if it exists.
                 # Move on to the assertion that the author authored the work
                 wc_uri = c.make_uri(c.entitylabels['F28'], text_id, str(aship_authority))
-                a3, sparql_a3 = self.create_assertion_sparql('a3', 'R17', wc_uri, work_uri,
+                a5, sparql_a5 = self.create_assertion_sparql('a5', 'R17', wc_uri, work_uri,
                                                               aship_authority, aship_source_uri)
-                a4, sparql_a4 = self.create_assertion_sparql('a4', 'P14', wc_uri, author,
+                a6, sparql_a6 = self.create_assertion_sparql('a6', 'P14', wc_uri, author,
                                                               aship_authority, aship_source_uri)
                 sparql += f"    {wc_uri.n3()} a {c.get_label('F28')} .\n"
-                sparql += sparql_a3 + sparql_a4
-                real_assertions.extend([a3, a4])
+                sparql += sparql_a5 + sparql_a6
+                real_assertions.extend([a5, a6])
 
         # Whatever we just made, insert it and document the assertions.
         if afact_src:

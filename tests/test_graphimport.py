@@ -526,71 +526,71 @@ class GraphImportTests(unittest.TestCase):
         # The edition has a whole bunch of passages, according to the PBW editor (no source given)
         'psellos_chronographia': {
             'textid': 'Psellos: Chronographia',
-            'work': 'Chronographia',
+            'text': 'Chronographia',
             'edition': 'Michel Psellos, Chronographie, 2 vols., Paris 1967',
             'author': 'Michael Psellos (named Konstantinos till tonsure in 1054)',
             'authority': 'Michael Psellos (named Konstantinos till tonsure in 1054)',
             'editor': 'Renauld, Émile',
             'pbwed': 'Whitby, Mary',
             'passages': 99,
-            'apassage': {'P3': Literal("Introduction 1-13"),
+            'apassage': {'label': Literal("Introduction 1-13"),
                          'P190': Literal("Χρονογραφία πονηθεῖσα ... ἱστοροῦσα τὰς πράξεις τῶν βασιλέων, ... καὶ ἕως τῆς ἀναρρήσεως Κωνσταντίνου τοῦ Δούκα", lang='grc')}
         },
         # Source with narrative factoid
         'praktikon_adam': {
             'textid': 'Patmos: Acts 50',
-            'work': 'Praktikon of Adam notary',
+            'text': 'Praktikon of Adam notary',
             'edition': 'Βυζαντινὰ ἔγγραφα τῆς μονῆς Πάτμου 1. Αὐτοκρατορικά, 2. Δημοσίων λειτουργῶν, Athens 1980, 2.7-20',
             'author': 'Adam, domestikos of the sekreton of the euageis oikoi',
             'authority': 'Papacostas, Tassos',
             'editor': 'Nystazopoúlou-Pelekídou, María; Vranoúsīs, Léandros I.',
             'pbwed': 'Papacostas, Tassos',
             'passages': 3,
-            'apassage': {'P3': Literal("2.20.320-323"),
+            'apassage': {'label': Literal("2.20.320-323"),
                          'P190': Literal("πιστωθὲν παρ ἐμοῦ ἐπεδόθη", lang='grc')}
         },
 
         # Source with author but no factoid
         'kecharitomene_typikon': {
             'textid': 'Kecharitomene',
-            'work': 'Kecharitomene typikon',
+            'text': 'Kecharitomene typikon',
             'edition': '“Le typikon de la Théotokos Kécharitôménè", Revue des Études Byzantines, 43 (1985), 5-165',
             'author': 'Eirene Doukaina, wife of Alexios I',
             'authority': 'Gautier, Paul',
             'editor': 'Gautier, Paul',
             'pbwed': 'Jeffreys, Michael J.',
             'passages': 5,
-            'apassage': {'P3': Literal("p. 137 l. 2087")}
+            'apassage': {'label': Literal("p. 137 l. 2087")}
         },
 
         # Source with author outside of PBW
         'yahya': {
             'textid': 'Yahya al-Antaki',
-            'work': 'Ta’rikh Yahya ibn Said al-Antaki (The History of Yahya ibn Sa’id of Antioch)',
+            'text': 'Ta’rikh Yahya ibn Said al-Antaki (The History of Yahya ibn Sa’id of Antioch)',
             'edition': 'Histoire de Yahya ibn Sa’id d’Antioche, Patrologia Orientalis 47.4 (no.212), Turnhout 1997',
             'author': 'Yaḥyā ibn Saʻīd al-Anṭākī',
             'authority': 'Kračkovskij, Ignati; Micheau, Françoise; Troupeau, Gérard',
             'editor': 'Kračkovskij, Ignati; Micheau, Françoise; Troupeau, Gérard',
             'pbwed': 'Munt, Harry; Osti, Letizia; Papacostas, Tassos',
             'passages': 5,
-            'apassage': {'P3': Literal('Histoire de Yahya ibn Sa’id d’Antioche, Patrologia Orientalis 47.4 (no.212), Turnhout 1997')}
+            'apassage': {'label': Literal('title page')}
         },
 
         # Source without author
-        # There is no work creation recorded
+        # There is no text creation recorded
         # The synodal decree has an edition, according to the editor, based on the edition itself
         # The edition has a passage, according to the PBW editor
         'synod_1094': {
             'textid': 'Synod of 1094',
-            'work': 'Synodal decree of 1094',
+            'text': 'Synodal decree of 1094',
             'edition': '“Le synode des Blachernes (fin 1094). Étude prosopographique”, Revue des Études Byzantines 29 (1971) 213-284',
             'editor': 'Gautier, Paul',
             'passages': 1,
             'pbwed': 'Papacostas, Tassos'
         },
 
-        # Secondary source without primary work
-        # There is no work recorded, nor work creation, nor R3 predicate
+        # Secondary source without primary text
+        # There is no text recorded, nor text creation, nor R3 predicate
         # The expression was created, according to its authors, based on itself
         # The creation was by its authors, according to its authors, based on itself
         #
@@ -603,10 +603,10 @@ class GraphImportTests(unittest.TestCase):
         },
 
         # Source that we split into multiple sub-sources: Kleinchroniken #5
-        # The work has no author but it does have an edition
+        # The text has no author but it does have an edition
         'kleinchroniken_5': {
             'textid': 'Kleinchroniken 5',
-            'work': 'Short Chronicle #5',
+            'text': 'Short Chronicle #5',
             'edition': 'Die byzantinischen Kleinchroniken, 3 vols., Vienna 1975-1979, 54-56',
             'editor': 'Schreiner, Peter',
             'passages': 1,
@@ -1032,8 +1032,8 @@ select distinct ?kin ?kintype where {{
                 # a: person is object property of possession
                 # idass: according to author, who is known by an identifier
                 # a2: as we know from source extract, which belongs to the edition
-                # a3: the edition belongs to a work
-                # a4: the work belongs to a creation event
+                # a3: the edition belongs to a text
+                # a4: the text belongs to a creation event
                 # a5: the creation involves our author, who carried it out.
                 sparql = f"""
 select ?poss ?authorid ?src where {{
@@ -1148,7 +1148,7 @@ SELECT ?boul ?inscr ?src ?auth WHERE {{
             self.assertEqual(real_auth, alph_auth, f"Authority for boulloterion {boulid} correctly set")
             # Separate query to check the boulloterion sources on the inscription assertion
             if len(boulinfo['sources']) > 1:
-                # Source should be a Bibliography which contains a set of works
+                # Source should be a Bibliography which contains a set of texts
                 self.check_class(row['src'], 'E73B')
                 # Get the texts of this bibliography
                 sources = c.graph.objects(row['src'], c.predicates['P165'])
@@ -1205,56 +1205,81 @@ select ?seal ?coll where {{
             del self.spot_sources['kleinchroniken_5']
         for s, sinfo in self.spot_sources.items():
             if 'author' in sinfo:
-                # The Chronographia: work was created by author according to author based on passage
-                # The typikon: work was created by author according to editor
-                # The praktikon: work was created by author according to PBW editor
-                # Yahya: work was created by author according to editor based on *edition*
-                # All: work has edition according to editor based on edition
+                # The Chronographia: text was created by author according to author based on passage
+                # The typikon: text was created by author according to editor
+                # The praktikon: text was created by author according to PBW editor
+                # Yahya: text was created by author according to editor based on *edition*
+                # All: text has edition according to editor based on edition
+                # All: edition was created by editor according to PBW reader
                 sparql = f"""
-select ?work ?author ?authority ?editor ?edition ?passage where {{
-    ?work a {c.get_label('F2T')} ;
-        {c.label_n3} {Literal(sinfo.get('work')).n3()} .
-    ?wc1 a {c.get_assertion_for_predicate('R17')} ;
-        {c.star_subject} ?wc ;
-        {c.star_object} ?work ;
+select ?text ?author ?authority ?editor ?edition ?pbwed ?passage where {{
+    ?text a {c.get_label('F2T')} ;
+        {c.label_n3} {Literal(sinfo.get('text')).n3()} .
+    ?tc1 a {c.get_assertion_for_predicate('R17')} ;
+        {c.star_subject} ?tc ;
+        {c.star_object} ?text ;
         {c.star_auth} ?authority ;
         ^{c.star_src} ?passage .
-    ?wc2 a {c.get_assertion_for_predicate('P14')} ;
-        {c.star_subject} ?wc ;
+    ?tc2 a {c.get_assertion_for_predicate('P14')} ;
+        {c.star_subject} ?tc ;
         {c.star_object} ?author ;
         {c.star_auth} ?authority ;
         ^{c.star_src} ?passage .
-    ?wed a {c.get_assertion_for_predicate('R76')} ;
+    ?ted a {c.get_assertion_for_predicate('R76')} ;
         {c.star_subject} ?edition ;
-        {c.star_object} ?work ;
+        {c.star_object} ?text ;
         {c.star_auth} ?editor ;
-        ^{c.star_src} ?edition .
+        ^{c.star_src} [ a {c.get_label('E33')} ; {c.label_n3} "title page" ] .
+    ?ec1 a {c.get_assertion_for_predicate('R17')} ;
+        {c.star_subject} ?ec ;
+        {c.star_object} ?edition ;
+        {c.star_auth} ?pbwed ;
+        ^{c.star_src} [ a {c.get_label('E33')} ; {c.label_n3} "title page" ] .
+    ?ec2 a {c.get_assertion_for_predicate('P14')} ;
+        {c.star_subject} ?ec ;
+        {c.star_object} ?editor ;
+        {c.star_auth} ?pbwed ;
+        ^{c.star_src} [ a {c.get_label('E33')} ; {c.label_n3} "title page" ] .
 }}"""
-            elif 'work' in sinfo:
-                # The 1094 synod: work has edition according to editor based on edition
+            elif 'text' in sinfo:
+                # The 1094 synod: text has edition according to PBW editor based on title page
                 sparql = f"""
-select ?work ?editor ?edition where {{
-    ?work a {c.get_label('F2T')} ;
-        {c.label_n3} {Literal(sinfo.get('work')).n3()} .
-    ?wed a {c.get_assertion_for_predicate('R76')} ;
+select ?text ?editor ?edition ?pbwed where {{
+    ?text a {c.get_label('F2T')} ;
+        {c.label_n3} {Literal(sinfo.get('text')).n3()} .
+    ?ted a {c.get_assertion_for_predicate('R76')} ;
         {c.star_subject} ?edition ;
-        {c.star_object} ?work ;
+        {c.star_object} ?text ;
         {c.star_auth} ?editor ;
-        ^{c.star_src} ?edition .
-        
+        ^{c.star_src} [ a {c.get_label('E33')} ; {c.label_n3} "title page" ].
+    ?ec1 a {c.get_assertion_for_predicate('R17')} ;
+        {c.star_subject} ?ec ;
+        {c.star_object} ?edition ;
+        {c.star_auth} ?pbwed ;
+        ^{c.star_src} [ a {c.get_label('E33')} ; {c.label_n3} "title page" ] .
+    ?ec2 a {c.get_assertion_for_predicate('P14')} ;
+        {c.star_subject} ?ec ;
+        {c.star_object} ?editor ;
+        {c.star_auth} ?pbwed ;
+        ^{c.star_src} [ a {c.get_label('E33')} ; {c.label_n3} "title page" ] .
 }}"""
             else:
                 # The Christos Philanthropos doc: edition was created by editors according to editors based on edition.
                 # We have to match the group of editors. Also, we never saved the identifier key in the DB.
                 sparql = f"""
-select ?editor ?edition where {{
+select ?editor ?edition ?pbwed where {{
     ?edition a {c.get_label('F2P')} ;
         {c.label_n3} {Literal(sinfo.get('edition')).n3()} .
     ?ec1 a {c.get_assertion_for_predicate('R17')} ;
         {c.star_subject} ?ec ;
         {c.star_object} ?edition ;
-        {c.star_auth} ?editor ;
-        ^{c.star_src} ?edition .
+        {c.star_auth} ?pbwed ;
+        ^{c.star_src} [ a {c.get_label('E33')} ; {c.label_n3} "title page" ] .
+    ?ec2 a {c.get_assertion_for_predicate('P14')} ;
+        {c.star_subject} ?ec ;
+        {c.star_object} ?editor ;
+        {c.star_auth} ?pbwed ;
+        ^{c.star_src} [ a {c.get_label('E33')} ; {c.label_n3} "title page" ] .
 }}
 """
             result = [row for row in c.graph.query(sparql)]
@@ -1265,19 +1290,19 @@ select ?editor ?edition where {{
             self.check_class(data['edition'], 'F2P')
             # Check that the passages in support of authorship are set up correctly
             if 'passage' in data.asdict():
-                self.check_class(data['passage'], 'F2P' if s == 'yahya' else 'E33')
-                found_struct = {'P3': self.get_object(data['passage'], 'label')}
+                self.check_class(data['passage'], 'E33')
+                found_struct = {'label': self.get_object(data['passage'], 'label')}
                 apassage = sinfo.get('apassage', {})
                 if 'P190' in apassage:
                     found_struct['P190'] = self.get_object(data['passage'], 'P190')
                 self.assertDictEqual(apassage, found_struct)  # type: ignore[arg-type]
-            if 'wc' in data.asdict():
-                self.check_class(data['wc'], 'F28')
-            if 'work' in data.asdict():
-                self.check_class(data['work'], 'F2T')
-                self.assertEqual(Literal(sinfo.get('work')), self.get_object(data['work'], 'label'))
+            if 'tc' in data.asdict():
+                self.check_class(data['tc'], 'F28')
+            if 'text' in data.asdict():
+                self.check_class(data['text'], 'F2T')
+                self.assertEqual(Literal(sinfo.get('text')), self.get_object(data['text'], 'label'))
             else:
-                self.assertIsNone(data.get('work'), f"Work should not be present for {s}")
+                self.assertIsNone(data.get('text'), f"Text should not be present for {s}")
             # Check that the information corresponds to what we expect
             if 'author' in sinfo:
                 self.check_class(data['author'], 'E21')
