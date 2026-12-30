@@ -1,5 +1,6 @@
 import csv
 import re
+import unicodedata
 from warnings import warn
 
 
@@ -276,6 +277,8 @@ class PBWSources:
         with open(csvfile, encoding='utf-8', newline='') as fh:
             reader = csv.DictReader(fh)
             for row in reader:
+                # Make sure that all the text we use, in any column, is in its Unicode NFC representation
+                row = {k: unicodedata.normalize('NFC', v) for k, v in row.items()}
                 # Make an object for the source information
                 source_id = row['PBW Source ID']
                 source_analyst = row['PBW editor']

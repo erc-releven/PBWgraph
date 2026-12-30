@@ -88,7 +88,7 @@ class GraphImportTests(unittest.TestCase):
                      # 'location': {'Cappadocia|https://pleiades.stoa.org/places/628949': 1},
                      'kinship': {'wife': ['Eustathios 105'],
                                  'mother': ['Romanos 106']}},
-        'Apospharios 101': {'gender': ['Male'], 'identifier': ' Ἀποσφάριον',
+        'Apospharios 101': {'gender': ['Male'], 'identifier': ' Ἀποσφάριον',
                             'descriptor': 'Apospharios, slave of Eustathios Boilas',
                             'expected_uri': make_uri('Apospharios 101', 'https://pbw2016.kdl.kcl.ac.uk/'),
                             'legalrole': {'Slave': 1},
@@ -111,7 +111,7 @@ class GraphImportTests(unittest.TestCase):
                          'descriptor': 'Balaleca, Georgian monk on Athos (Iveron?)',
                          'expected_uri': make_uri('Balaleca 101', 'https://pbw2016.kdl.kcl.ac.uk/'),
                          'language': 'Georgian'},
-        'Gagik 101': {'gender': ['Male'], 'identifier': 'Κακίκιος',
+        'Gagik 101': {'gender': ['Male'], 'identifier': 'Κακίκιος',
                       'descriptor': 'Gagik II, king of Armenia',
                       'expected_uri': make_uri('Gagik 101', 'https://pbw2016.kdl.kcl.ac.uk/'),
                       # Archon should be 1 but is 2 in production, because one of the two factoids had a
@@ -137,7 +137,7 @@ class GraphImportTests(unittest.TestCase):
         'Herve 101': {'gender': ['Male'], 'identifier': 'Ἐρβέβιον τὸν Φραγγόπωλον',
                       'descriptor': 'Hervé Phrangopoulos/Frankopoulos',
                       'expected_uri': make_uri('Herve 101', 'https://pbw2016.kdl.kcl.ac.uk/'),
-                      'secondname': {'Φραγγόπωλον': {'count': 2}},
+                      'secondname': {'Φραγγόπωλον': {'count': 2}},
                       'ethnicity': {'Norman': 1},
                       'legalrole': {'Stratelates': 1, 'Vestes': 1, 'Magistros': 1},
                       'location': {# 'Dagarabe|': 1,
@@ -151,7 +151,7 @@ class GraphImportTests(unittest.TestCase):
         'Ioannes 62': {'gender': ['Male'], 'identifier': 'Ἰωάννης',
                        'descriptor': 'Ioannes Doukas, kaisar',
                        'expected_uri': make_uri('Ioannes 62', 'https://pbw2016.kdl.kcl.ac.uk/'),
-                       'secondname': {'Δούκα': {'count': 6}},
+                       'secondname': {'Δούκα': {'count': 6}},
                        'altname': {'Ἰγνάτιος': {'count': 1,
                                                 'source': '“Commémoraisons des Comnènes dans le typikon liturgique du '
                                                           'monastère du Christ Philanthrope (ms. Panaghia Kamariotissa '
@@ -246,7 +246,7 @@ class GraphImportTests(unittest.TestCase):
         'Konstantinos 62': {'gender': ['Male'], 'identifier': 'Κωνσταντίνῳ',
                             'descriptor': 'Konstantinos Doukas porphyrogennetos, son of Michael VII',
                             'expected_uri': make_uri('Konstantinos 62', 'https://pbw2016.kdl.kcl.ac.uk/'),
-                            'secondname': {'Δούκα': {'count': 1,
+                            'secondname': {'Δούκα': {'count': 1,
                                                      'source': 'Annae Comnenae Alexias, Corpus fontium historiae '
                                                                'Byzantinae 40/1, Berlin – New York 2001'}},
                             'death': {'count': 2, 'dated': 0},
@@ -304,7 +304,7 @@ class GraphImportTests(unittest.TestCase):
         'Konstantinos 101': {'gender': ['Male'], 'identifier': 'Κωνσταντῖνος ὁ Διογένης',
                              'descriptor': 'Konstantinos Diogenes, father of Romanos IV',
                              'expected_uri': make_uri('Konstantinos 101', 'https://pbw2016.kdl.kcl.ac.uk/'),
-                             'secondname': {'Διογένης': {'count': 6}},
+                             'secondname': {'Διογένης': {'count': 6}},
                              'death': {'count': 2, 'dated': 0},
                              'legalrole': {'Doux': 4, 'Patrikios': 2, 'Strategos': 3, 'Archon': 1, 'Monk': 1},
                              'location': {# 'Sirmium': 3,
@@ -325,7 +325,7 @@ class GraphImportTests(unittest.TestCase):
         'Konstantinos 102': {'gender': ['Male'], 'identifier': 'Κωνσταντίνῳ',
                              'descriptor': 'Konstantinos Bodin, king of Duklja',
                              'expected_uri': make_uri('Konstantinos 102', 'https://pbw2016.kdl.kcl.ac.uk/'),
-                             'secondname': {'Βοδίνῳ': {'count': 3}},
+                             'secondname': {'Βοδίνῳ': {'count': 3}},
                              'altname': {'Πέτρον ἀντὶ Κωνσταντίνου μετονομάσαντες':
                                              {'count': 1,
                                               'source': 'Ἡ συνέχεια τῆς Χρονογραφίας τοῦ Ἰωάννου Σκυλίτση (Ioannes '
@@ -599,8 +599,8 @@ class GraphImportTests(unittest.TestCase):
             'text': 'Ta’rikh Yahya ibn Said al-Antaki (The History of Yahya ibn Sa’id of Antioch)',
             'edition': 'Histoire de Yahya ibn Sa’id d’Antioche, Patrologia Orientalis 47.4 (no.212), Turnhout 1997',
             'author': 'Yaḥyā ibn Saʻīd al-Anṭākī',
-            'authority': 'Kračkovskij, Ignati; Micheau, Françoise; Troupeau, Gérard',
-            'editor': 'Kračkovskij, Ignati; Micheau, Françoise; Troupeau, Gérard',
+            'authority': 'Kračkovskij, Ignati; Micheau, Françoise; Troupeau, Gérard',
+            'editor': 'Kračkovskij, Ignati; Micheau, Françoise; Troupeau, Gérard',
             'pbwed': 'Munt, Harry; Osti, Letizia; Papacostas, Tassos',
             'passages': 5,
             'apassage': {'label': Literal('title page')}

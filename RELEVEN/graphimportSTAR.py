@@ -160,15 +160,15 @@ class graphimportSTAR:
         print("Found %d relevant people" % len(relevant))
         return relevant
 
-    def create_assertion_sparql(self, label, ptype, subj, obj, auth, src=None, based=None):
+    def create_assertion_sparql(self, ptype, subj, obj, auth, src=None, based=None):
         """Create the SPARQL INSERT statement that corresponds to an assertion with the given parameters.
            Note that the object might be a list of literals."""
         c = self.constants
 
-        # Mint a URI for this assertion based on the label. We hash respectively on label, ptype, subject, object,
-        # authority, and source and base if they exist.
+        # Mint a URI for this assertion based on its content. We hash respectively on ptype, subject, object,
+        # authority, and source and base if they exist, so identical claims always get the same URI.
         hash_obj = " , ".join(str(o) for o in obj) if isinstance(obj, list) else obj
-        hashargs = [label, ptype, subj, hash_obj, auth]
+        hashargs = [ptype, subj, hash_obj, auth]
         if src is not None:
             hashargs.append(src)
         if based is not None:
@@ -217,9 +217,9 @@ class graphimportSTAR:
         if pbw_sex != "Unknown":
             # print("...setting gender assignment to %s%s" % (pbw_sex, " (maybe)" if uncertain else ""))
             # Create the SPARQL expression
-            person_gender = c.make_uri('gender', graphperson, c.pbw_agent)
-            a1, sparql1 = self.create_assertion_sparql('ga1', 'P41', person_gender, graphperson, c.pbw_agent)
-            a2, sparql2 = self.create_assertion_sparql('ga2', 'P42', person_gender, c.get_gender(pbw_sex), c.pbw_agent)
+            person_gender = c.make_uri(c.entitylabels['E17G'], graphperson, c.pbw_agent)
+            a1, sparql1 = self.create_assertion_sparql('P41', person_gender, graphperson, c.pbw_agent)
+            a2, sparql2 = self.create_assertion_sparql('P42', person_gender, c.get_gender(pbw_sex), c.pbw_agent)
             sparql = sparql1 + sparql2 + f"    {person_gender.n3()} a {c.get_label('E17G')} . \n"
             # Create it
             return c.update(sparql, pbwdoc, a1, a2)
@@ -236,10 +236,11 @@ class graphimportSTAR:
             appellation = withparen.group(1)
         else:
             appellation = sqlperson.nameOL.rstrip()
+        appellation = nfc(appellation)
 
         # Create the SPARQL expression.
-        appellation_uri = c.make_uri('appellation', graphperson, c.pbw_agent)
-        a1, sparql = self.create_assertion_sparql('appel', 'P1', graphperson, appellation_uri, c.pbw_agent)
+        appellation_uri = c.make_uri(c.entitylabels['E33A'], graphperson, c.pbw_agent)
+        a1, sparql = self.create_assertion_sparql('P1', graphperson, appellation_uri, c.pbw_agent)
         sparql += f"""{appellation_uri.n3()} a {c.get_label('E33A')} ;
             {c.get_label('P190')} {Literal(appellation, lang=_get_source_lang(sqlperson)).n3()} .
         """
@@ -304,13 +305,13 @@ class graphimportSTAR:
         sparql_stmts = [f"""    {inscription_uri.n3()} {c.get_label('P190')} {Literal(boul_text, 
                                                                           lang=_get_source_lang(boulloterion)).n3()} ;
         a {c.get_label('E34')}, {c.get_label('E33')} . \n"""]
-        a1, asp = self.create_assertion_sparql('boulloterion inscription', 'P128', boul_node,
+        a1, asp = self.create_assertion_sparql('P128', boul_node,
                                                inscription_uri, pbweditor, based=source_node)
         sparql_stmts.append(asp)
         assertions = [a1]
         # Create the seals that belong to this boulloterion; assert that they
         # belong to their collection and that they came from this boulloterion.
-        for i, seal in enumerate(boulloterion.seals):
+        for seal in boulloterion.seals:
             coll = self.find_or_create_seal_collection(seal.collection.collectionName)
             # Make an ID unique for our purposes
             seal_id = "%d-%d-%d" % (seal.collectionKey, seal.collectionRef, seal.sealKey)
@@ -319,9 +320,9 @@ class graphimportSTAR:
             sparql_stmts.append(f"""    {seal_uri.n3()} {c.label_n3} {Literal(seal_id).n3()} ;
         a {c.get_label('E22S')} . 
 """)
-            sa1, sq1 = self.create_assertion_sparql(f"seal collection", 'P46',
+            sa1, sq1 = self.create_assertion_sparql('P46',
                                                     coll, seal_uri, pbweditor, src=source_node)
-            sa2, sq2 = self.create_assertion_sparql(f"seal boulloterion", 'L1',
+            sa2, sq2 = self.create_assertion_sparql('L1',
                                                     boul_node, seal_uri, pbweditor, based=source_node)
             assertions.extend([sa1, sa2])
             sparql_stmts.extend([sq1, sq2])
@@ -363,12 +364,12 @@ class graphimportSTAR:
         # Get some labels
         source_nodes = []
         for source in pubs:
-            # Fix the encoding for the entries we didn't add
-            short_name = source.shortName if source.bibKey == 816 else nfc(source.shortName, True)
-            latin_bib = source.latinBib if source.bibKey == 816 else nfc(source.latinBib, True)
+            # Fix the encoding for the entries we didn't add, and normalise all of them
+            short_name = nfc(source.shortName, broken=source.bibKey != 816)
+            latin_bib = nfc(source.latinBib, broken=source.bibKey != 816)
             # Write the entry for the publication. The short name is an identifier assigned by PBW,
             # so we will record it as such.
-            src_uri = c.make_uri("boulloterion source", source.bibKey, c.pbw_agent)
+            src_uri = c.make_uri(c.entitylabels['F2P'], source.bibKey, c.pbw_agent)
             src_pbw_identifier = c.make_uri(c.entitylabels['E42'], short_name, c.pbw_agent)
             src_pbw_idassignment = c.make_uri(c.entitylabels['E15'], short_name, c.pbw_agent)
             src_sparql = f"""    {src_uri.n3()} {c.label_n3} {Literal(latin_bib).n3()} ;
@@ -430,7 +431,7 @@ class graphimportSTAR:
         sparql = f"""    {sourceref_uri.n3()} {c.get_label('P190')} {Literal(source_content).n3()} ;
             {c.label_n3} {Literal(reference_label).n3()} ;
             a {c.get_label('E33')} .\n"""
-        a, sparql_a = self.create_assertion_sparql('a', 'R15', wholesource, sourceref_uri, agent)
+        a, sparql_a = self.create_assertion_sparql('R15', wholesource, sourceref_uri, agent)
         sparql += sparql_a
         c.update(sparql, pbwdoc, a)
         return sourceref_uri
@@ -491,8 +492,8 @@ class graphimportSTAR:
         # PBW reader and source being the edition's title page.
         ec_uri = c.make_uri(c.entitylabels['F28'], edition_id, str(editors))
         titlepage_uri = c.make_uri(str(publ_uri), 'title page')
-        a1, sparql_a1 = self.create_assertion_sparql('a1', 'R17', ec_uri, publ_uri, pbw_authority, titlepage_uri)
-        a2, sparql_a2 = self.create_assertion_sparql('a2', 'P14', ec_uri, editors, pbw_authority, titlepage_uri)
+        a1, sparql_a1 = self.create_assertion_sparql('R17', ec_uri, publ_uri, pbw_authority, titlepage_uri)
+        a2, sparql_a2 = self.create_assertion_sparql('P14', ec_uri, editors, pbw_authority, titlepage_uri)
         sparql += f"    {ec_uri.n3()} a {c.get_label('F28')} .\n"
         sparql += f"    {titlepage_uri.n3()} {c.label_n3} {Literal('title page').n3()} ; a {c.get_label('E33')} .\n"
         sparql += sparql_a1 + sparql_a2
@@ -503,7 +504,7 @@ class graphimportSTAR:
             # the work; the source for this is, well, the edition. Or its title page anyway.
             work_uri = c.make_uri(c.entitylabels['F2T'], text_id, 'https://r11.eu/')
             sparql += f"""    {work_uri.n3()} {c.label_n3} {Literal(text_id).n3()} ; a {c.get_label('F2T')} .\n"""
-            a3, sparql_a3 = self.create_assertion_sparql('a3', 'R76', publ_uri, work_uri, editors, titlepage_uri)
+            a3, sparql_a3 = self.create_assertion_sparql('R76', publ_uri, work_uri, editors, titlepage_uri)
             sparql += sparql_a3
             real_assertions.append(a3)
 
@@ -564,7 +565,7 @@ class graphimportSTAR:
                     # respective edition. We have no further source or evidence of this, apart from the DB
                     # record that will get documented via an E31 link.
                     # n.b. We will need to fix/change this manually for non-factoid provenance!
-                    a4, sparql_a4 = self.create_assertion_sparql('a4', 'R15', publ_uri, aship_source_uri,
+                    a4, sparql_a4 = self.create_assertion_sparql('R15', publ_uri, aship_source_uri,
                                                                   pbw_authority)
                     sparql += sparql_a4
                     real_assertions.append(a4)
@@ -572,9 +573,9 @@ class graphimportSTAR:
                 # We have now dealt with extracting information from some relevant authorship factoid, if it exists.
                 # Move on to the assertion that the author authored the work
                 wc_uri = c.make_uri(c.entitylabels['F28'], text_id, str(aship_authority))
-                a5, sparql_a5 = self.create_assertion_sparql('a5', 'R17', wc_uri, work_uri,
+                a5, sparql_a5 = self.create_assertion_sparql('R17', wc_uri, work_uri,
                                                               aship_authority, aship_source_uri)
-                a6, sparql_a6 = self.create_assertion_sparql('a6', 'P14', wc_uri, author,
+                a6, sparql_a6 = self.create_assertion_sparql('P14', wc_uri, author,
                                                               aship_authority, aship_source_uri)
                 sparql += f"    {wc_uri.n3()} a {c.get_label('F28')} .\n"
                 sparql += sparql_a5 + sparql_a6
@@ -696,12 +697,12 @@ class graphimportSTAR:
             to_doc = []
             if sqlloc.pleiades_id:
                 pleiades_uri = URIRef(f'https://pleiades.stoa.org/places/{sqlloc.pleiades_id}')
-                ap, ap_sparql = self.create_assertion_sparql('ap', 'ID8', loc_ent, pleiades_uri, geoagent)
+                ap, ap_sparql = self.create_assertion_sparql('ID8', loc_ent, pleiades_uri, geoagent)
                 loc_sparql += ap_sparql
                 to_doc.append(ap)
             if sqlloc.geonames_id:
                 geonames_uri = URIRef(f'https://www.geonames.org/{sqlloc.geonames_id}')
-                ag, ag_sparql = self.create_assertion_sparql('ag', 'ID8', loc_ent, geonames_uri, geoagent)
+                ag, ag_sparql = self.create_assertion_sparql('ID8', loc_ent, geonames_uri, geoagent)
                 loc_sparql += ag_sparql
                 to_doc.append(ag)
             if loc_sparql:
@@ -711,7 +712,7 @@ class graphimportSTAR:
     # This one doesn't use an E15 assertion, it is just a thing with a name
     def find_or_create_seal_collection(self, collname):
         c = self.constants
-        coll_uri = c.make_uri(collname, c.pbw_agent)
+        coll_uri = c.make_uri(c.entitylabels['E78'], collname, c.pbw_agent)
         sparql = f"""    {coll_uri.n3()} a {c.get_label('E78')} ;
             {c.label_n3} {Literal(collname).n3()} .
 """
@@ -789,12 +790,12 @@ class graphimportSTAR:
         # Fish out the other person(s) with whom identity is being asserted
         sparql = ''
         assertions = []
-        for i, otherperson in enumerate(factoid.referents()):
+        for otherperson in factoid.referents():
             if otherperson.name in ['Anonymi', 'Anonymae']:
                 print(f"Skipping group membership for uncertain identity in factoid {factoid.factoidKey}: {factoid.replace_referents()}")
                 return
             graphother = self.find_or_create_pbwperson(otherperson)
-            a, sparql_part = self.create_assertion_sparql(f"a{i}", 'ID8', graphperson, graphother, c.pbw_agent)
+            a, sparql_part = self.create_assertion_sparql('ID8', graphperson, graphother, c.pbw_agent)
             sparql += sparql_part
             # Mark it as a suggestion rather than a full-on assertion
             sparql += f"    {a.n3()} a {c.get_label('S5')} .\n"
@@ -848,7 +849,7 @@ class graphimportSTAR:
             # We need to fish out the canonical family name, which is in secondName.famName
             if factoid.secondName is not None:
                 name_en = factoid.secondName.famName
-                name_ol = factoid.secondName.famNameOL
+                name_ol = nfc(factoid.secondName.famNameOL)
                 olang = _get_source_lang(factoid.secondName) or 'grc'
             else:
                 name_en = factoid.engDesc
@@ -860,7 +861,7 @@ class graphimportSTAR:
         sparql = f"""    {appel_uri.n3()} {c.get_label('P190')} {Literal(name_ol, olang).n3()} ;
             {c.get_label('P190')} {Literal(name_en, 'en').n3()} ;
             a {c.get_label('E33A')} .\n"""
-        a1, sparql_a1 = self.create_assertion_sparql('a1', 'P1', graphperson, appel_uri, agent, sourcenode)
+        a1, sparql_a1 = self.create_assertion_sparql('P1', graphperson, appel_uri, agent, sourcenode)
         sparql += sparql_a1
         return c.update(sparql, pbwdoc, a1)
 
@@ -872,7 +873,7 @@ class graphimportSTAR:
         olang = _get_source_lang(factoid) or 'grc'
         content = nfc(factoid.origLDesc)
         descriptions = [Literal(factoid.replace_referents(), 'en'), Literal(content, olang)]
-        a1, sparql = self.create_assertion_sparql('a1', 'P3', graphperson, descriptions, agent, sourcenode)
+        a1, sparql = self.create_assertion_sparql('P3', graphperson, descriptions, agent, sourcenode)
         return c.update(sparql, pbwdoc, a1)
 
     def death_handler(self, sourcenode, agent, factoid, graphperson):
@@ -902,8 +903,8 @@ class graphimportSTAR:
         death_event_uri = c.make_uri(str(graphperson), 'death')
         pbwperson = factoid.main_person()[0]
         death_event_label = f"Death of {pbwperson.name} {pbwperson.mdbCode}, {pbwperson.descName}"
-        deathof_uri = c.make_uri(c.get_assertion_for_predicate('P100'), death_event_uri, graphperson)
         # Since there is no authority, we don't use create_assertion_sparql
+        deathof_uri = c.make_uri('P100', death_event_uri, graphperson)
         sparql_event = f"""    {death_event_uri.n3()} a {c.get_label('E69')} ;
         {c.label_n3} {Literal(death_event_label).n3()} .
     {deathof_uri.n3()} {c.star_subject} {death_event_uri.n3()} ;
@@ -921,7 +922,7 @@ class graphimportSTAR:
 
         # Assert the description(s) that we found
         desc_e33_uri = c.make_uri(sourcenode, factoid.replace_referents(), agent)
-        a1, sparql_desc = self.create_assertion_sparql('a1', 'P67', desc_e33_uri, deathevent, agent, sourcenode)
+        a1, sparql_desc = self.create_assertion_sparql('P67', desc_e33_uri, deathevent, agent, sourcenode)
         assertions_created.append(a1)
         # Add the description content
         sparql_desc += f"    {desc_e33_uri.n3()} a {c.get_label('E33')} ; {desc_lines} .\n"
@@ -934,7 +935,7 @@ class graphimportSTAR:
             # The date is actually asserted by the PBW editor for the factoid, based on the source but documented
             # in the factoid record!
             pbw_ed = self.get_viaf_agent_node(c.authorities(c.source(factoid)))
-            a2, sparql_date = self.create_assertion_sparql('a2', 'P4', deathevent, deathdate_uri,
+            a2, sparql_date = self.create_assertion_sparql('P4', deathevent, deathdate_uri,
                                                             pbw_ed, pbwdoc, sourcenode)
             assertions_created.append(a2)
 
@@ -966,7 +967,7 @@ class graphimportSTAR:
             return None
         elabel = factoid.ethnicityInfo.ethnicity.ethName
         groupid = c.get_ethnicity(elabel)
-        a1, sparql = self.create_assertion_sparql('a1', 'P107', groupid, graphperson, agent, sourcenode)
+        a1, sparql = self.create_assertion_sparql('P107', groupid, graphperson, agent, sourcenode)
         return c.update(sparql, pbwdoc, a1)
 
     # Helper to create the assertions for our various social designation groups
@@ -980,8 +981,8 @@ class graphimportSTAR:
         # scopes, which we have chopped off in the title name. For now we keep these duplicate.
         # TODO we should add the geographic scopes to these when we can...
         des_uri = c.make_uri(eclass, str(graphperson), str(des), str(pbwdoc))
-        a1, sparql_a1 = self.create_assertion_sparql('a1', whopred, des_uri, graphperson, agent, sourcenode)
-        a2, sparql_a2 = self.create_assertion_sparql('a2', whichpred, des_uri, des, agent, sourcenode)
+        a1, sparql_a1 = self.create_assertion_sparql(whopred, des_uri, graphperson, agent, sourcenode)
+        a2, sparql_a2 = self.create_assertion_sparql(whichpred, des_uri, des, agent, sourcenode)
         sparql = f"    {des_uri.n3()} a {eclass.n3()} .\n"
         sparql += sparql_a1 + sparql_a2
 
@@ -1050,8 +1051,8 @@ class graphimportSTAR:
         # person [rwho:P38 has skill] (r:C21 Skill)
         # (r:C21 Skill) [rwhich:P37 concerns] (l:C29 Know-How)
         lskill_uri = c.make_uri(c.entitylabels['C21'], str(graphperson), str(lkhid), str(pbwdoc))
-        a1, sparql_a1 = self.create_assertion_sparql('a1', 'SP38', graphperson, lskill_uri, agent, sourcenode)
-        a2, sparql_a2 = self.create_assertion_sparql('a2', 'SP37', lskill_uri, lkhid, agent, sourcenode)
+        a1, sparql_a1 = self.create_assertion_sparql('SP38', graphperson, lskill_uri, agent, sourcenode)
+        a2, sparql_a2 = self.create_assertion_sparql('SP37', lskill_uri, lkhid, agent, sourcenode)
         sparql = f"    {lskill_uri.n3()} a {c.get_label('C21')} .\n"
         sparql += sparql_a1 + sparql_a2
         return c.update(sparql, pbwdoc, a1, a2)
@@ -1073,8 +1074,8 @@ class graphimportSTAR:
         locevent_uri = c.make_uri(c.entitylabels['E5'], str(graphperson), str(loc_ent), str(agent), str(sourcenode))
         lfactlabel = Literal(f"Location event for factoid {factoid.factoidKey}")
         sparql = f"    {locevent_uri.n3()} {c.label_n3} {lfactlabel.n3()} ;\n        a {c.get_label('E5')} .\n"
-        a1, sparql_a1 = self.create_assertion_sparql('a1', 'P7', locevent_uri, loc_ent, agent, sourcenode)
-        a2, sparql_a2 = self.create_assertion_sparql('a2', 'P11', locevent_uri, graphperson, agent, sourcenode)
+        a1, sparql_a1 = self.create_assertion_sparql('P7', locevent_uri, loc_ent, agent, sourcenode)
+        a2, sparql_a2 = self.create_assertion_sparql('P11', locevent_uri, graphperson, agent, sourcenode)
         sparql += sparql_a1 + sparql_a2
         return c.update(sparql, pbwdoc, a1, a2)
 
@@ -1086,10 +1087,12 @@ class graphimportSTAR:
         c = self.constants
         pbwdoc = c.pbw_uri(factoid)
         if factoid.kinshipType is None:
-            warn("Empty kinship factoid found: id %d" % factoid.factoidKey)
+            warn(f"Empty kinship factoid found: id {factoid.factoidKey}")
             return None
         ktype = c.get_kinship(factoid.kinshipType.gspecRelat)
 
+        added_assertions = []
+        sparql = ''
         for kin in factoid.referents():
             if kin.name == 'Anonymi' or kin.name == 'Anonymae':
                 # We skip kin who are anonymous groups
@@ -1102,12 +1105,16 @@ class graphimportSTAR:
             # Mint a deterministic URI for the kinship state from the C3 class URI and the two persons
             kstate_uri = c.make_uri(str(c.namespaces['sdhss']['C3']), str(graphperson), str(graphkin))
             # Now set up the three kinship assertions
-            a1, sparql_a1 = self.create_assertion_sparql('a1', 'SP16', kstate_uri, ktype, agent, sourcenode)
-            a2, sparql_a2 = self.create_assertion_sparql('a2', 'SP17', kstate_uri, graphperson, agent, sourcenode)
-            a3, sparql_a3 = self.create_assertion_sparql('a3', 'SP18', kstate_uri, graphkin, agent, sourcenode)
-            sparql = f"    {kstate_uri.n3()} a {c.get_label('C3')} .\n"
+            a1, sparql_a1 = self.create_assertion_sparql('SP16', kstate_uri, ktype, agent, sourcenode)
+            a2, sparql_a2 = self.create_assertion_sparql('SP17', kstate_uri, graphperson, agent, sourcenode)
+            a3, sparql_a3 = self.create_assertion_sparql('SP18', kstate_uri, graphkin, agent, sourcenode)
+            sparql += f"    {kstate_uri.n3()} a {c.get_label('C3')} .\n"
             sparql += sparql_a1 + sparql_a2 + sparql_a3
-            return c.update(sparql, pbwdoc, a1, a2, a3)
+            added_assertions.extend([a1, a2, a3])
+        if len(added_assertions) > 3:
+            warn(f"CHECK: Multiple kin in the same factoid: id {factoid.factoidKey}. Are they really??")
+        if len(added_assertions) > 0:
+            return c.update(sparql, pbwdoc, *added_assertions)
         return None
 
     def possession_handler(self, sourcenode, agent, factoid, graphperson):
@@ -1122,7 +1129,7 @@ class graphimportSTAR:
         sparql = f"""    {possession_uri.n3()} {c.label_n3} {Literal(factoid.replace_referents()).n3()} ;
             a {c.get_label('E18')} .\n"""
         # Assert ownership of the possession
-        a1, sparql_a1 = self.create_assertion_sparql('a1', 'P51', possession_uri, graphperson, agent, sourcenode)
+        a1, sparql_a1 = self.create_assertion_sparql('P51', possession_uri, graphperson, agent, sourcenode)
         sparql += sparql_a1
         if factoid.possession is not None and factoid.possession != '':
             # Give the assertion a note, if such note exists in the poorly-named PossessionFactoid.possessionName field
@@ -1151,9 +1158,9 @@ class graphimportSTAR:
         {c.star_auth} {c.pbw_agent.n3()} .
 """
             print(f"...adding {len(info['parts'])} publication parts to {key}")
-            for i, pubpart in enumerate(info['parts']):
+            for pubpart in info['parts']:
                 # Assert that we say the part is part of the whole
-                a, sparql_a = self.create_assertion_sparql(f'a{i}', 'R5', composite_uri, pubpart, c.r11_agent, based=composite_uri)
+                a, sparql_a = self.create_assertion_sparql('R5', composite_uri, pubpart, c.r11_agent, based=composite_uri)
                 asserted.append(a)
                 sparql += sparql_a
             c.update(sparql, URIRef('https://pbw2016.kdl.kcl.ac.uk/ref/sources/'), *asserted)

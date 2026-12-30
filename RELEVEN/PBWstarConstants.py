@@ -316,7 +316,7 @@ class PBWstarConstants:
                         # assuming we have a writable store.
                         self.swrun = self.namespaces['data'][str(uuid4())]
                         start_literal = Literal(datetime.now(), datatype=XSD.dateTimeStamp).n3()
-                        start_tstamp = self.make_uri("timestamp", start_literal)
+                        start_tstamp = self.make_uri(self.entitylabels['E52'], start_literal)
                         se_query = f"""
                         {start_tstamp.n3()} a {self.get_label('E52')} ;
                             {self.get_label('P82a')} {start_literal} .
@@ -560,7 +560,7 @@ class PBWstarConstants:
         # If it is a group of people, we created it; if a group of publications, PBW created it.
         # This only matters here for URI generation.
         agent = self.pbw_agent if gclass == 'E73B' else self.r11_agent
-        group_uri = self.make_uri(title, agent)
+        group_uri = self.make_uri(self.entitylabels[gclass], title, agent)
 
         mlist = ', '.join(x.n3() for x in members)
         sparql = f"""    {group_uri.n3()} a {self.get_label(gclass)} ;
