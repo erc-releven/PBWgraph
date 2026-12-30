@@ -29,7 +29,7 @@ def make_uri(*hash_values):
     if not hash_values:
         raise ValueError("At least one hash value required")
 
-    _hash_values = map(lambda x: x.strip().lower(), hash_values)
+    _hash_values = map(lambda x: str(x).strip().lower(), hash_values)
     hash_value = " / ".join(_hash_values).encode("utf8")
 
     digest = sha256(hash_value).hexdigest()
@@ -129,9 +129,11 @@ class GraphImportTests(unittest.TestCase):
                                   'husband': ['Anonyma 158', 'Anonyma 159'],
                                   'son (in fact, nephew)': ['Ioannes 106']},
                       'possession': {'villages yielding a high income in Cappadocia, Charsianon and Lykandos':
-                                         ['Ioannes 110', '437.28-29'],
+                                         ['Ioannes 110', '437.28-29', 'χωρία πολυπρόσοδα κατά τε Καππαδοκίαν καὶ '
+                                                                      'τὸν Χαρσιανὸν καὶ τὸν Λικανδὸν εἰληφώς'],
                                      'Estates much poorer than Ani and its territory':
-                                         ['Aristakes 101', '63.8-9 (55)']}},
+                                         ['Aristakes 101', '63.8-9 (55)', 'տեղիս...զոր յոյժ պակաս էր ըստ արժէից Անւոյ '
+                                                                          'և այլ աշխարհին']}},
         'Herve 101': {'gender': ['Male'], 'identifier': 'Ἐρβέβιον τὸν Φραγγόπωλον',
                       'descriptor': 'Hervé Phrangopoulos/Frankopoulos',
                       'expected_uri': make_uri('Herve 101', 'https://pbw2016.kdl.kcl.ac.uk/'),
@@ -143,7 +145,9 @@ class GraphImportTests(unittest.TestCase):
                                    'Medeia|https://pleiades.stoa.org/places/903080': 1,
                                    'Chliat|https://www.geonames.org/325103': 1
                                    },
-                      'possession': {'House at Dagarabe in Armeniakon': ['Ioannes 110', '485.52']}},
+                      'possession': {'House at Dagarabe in Armeniakon':
+                                         ['Ioannes 110', '485.52',
+                                          'ἐν τῇ κατὰ τὸν Ἀρμενιακὸν οἰκίᾳ αὐτοῦ, τῇ Δαγαράβῃ']}},
         'Ioannes 62': {'gender': ['Male'], 'identifier': 'Ἰωάννης',
                        'descriptor': 'Ioannes Doukas, kaisar',
                        'expected_uri': make_uri('Ioannes 62', 'https://pbw2016.kdl.kcl.ac.uk/'),
@@ -188,7 +192,9 @@ class GraphImportTests(unittest.TestCase):
                                    'relative by marriage': ['Nikephoros 101']
                                    },
                        'possession': {
-                           'Palace in Bithynia at foot of Mount Sophon': ['Nikephoros 117', '173.7-8, 179.15']},
+                           'Palace in Bithynia at foot of Mount Sophon':
+                               ['Nikephoros 117', '173.7-8, 179.15', 'περὶ Βιθυνίαν, ἵναπερ τὰ βασίλεια τοῦ καίσαρος '
+                                                                     'ἦν...περὶ τοὺς τοῦ Σόφωνος πρόποδας']},
                        'maybe': ['Ioannes, protoproedros and doux of Antioch']},
         'Ioannes 68': {'gender': ['Eunuch'], 'identifier': 'τοῦ Ὀρφανοτρόφου',
                        'descriptor': 'Ioannes the Orphanotrophos, brother of Michael IV',
@@ -256,7 +262,10 @@ class GraphImportTests(unittest.TestCase):
                                         'son-in-law': ['Alexios 1', 'Eirene 61']},
                             'possession': {
                                 'An estate, Pentegostis, near Serres, with excellent water and buildings to house the '
-                                'imperial entourage': ['Eustathios 20147', '269.60-62']}},
+                                'imperial entourage':
+                                    ['Eustathios 20147', '269.60-62',
+                                     'ἀγρὸν ... ὕδασι ψυχροῖς καὶ ποτίμοις κατάρρυτον καὶ ἀποχρῶντα οἰκήματα ἔχοντα '
+                                     'πρὸς τὴν βασιλέως ὑποδοχήν']}},
         'Konstantinos 64': {'gender': ['Eunuch'], 'identifier': 'Κωνσταντῖνος',
                             'descriptor': 'Konstantinos, brother of Michael IV',
                             'expected_uri': make_uri('Konstantinos 64', 'https://pbw2016.kdl.kcl.ac.uk/'),
@@ -287,9 +296,10 @@ class GraphImportTests(unittest.TestCase):
                             'occupation': {'Beggar': 1},
                             'kinship': {'brother': ['Ioannes 68', 'Michael 4'], 'uncle': ['Michael 5']},
                             'possession': {
-                                'Estates in Opsikion where he was banished by <Zoe 1>': ['Ioannes 110', '416.77'],
-                                'A house with a cistern near the Holy Apostles (in Constantinople)': ['Ioannes 110',
-                                                                                                      '422.18']},
+                                'Estates in Opsikion where he was banished by <Zoe 1>':
+                                    ['Ioannes 110', '416.77', 'ἐν τοῖς τοῦ Ὀψικίου κτήμασιν αὐτοῦ'],
+                                'A house with a cistern near the Holy Apostles (in Constantinople)':
+                                    ['Ioannes 110', '422.18', 'τῷ κατὰ τοὺς ἁγίους ἀποστόλους οἴκῳ αὐτοῦ']},
                             'maybe': ['unidentified brother of Michael IV']},
         'Konstantinos 101': {'gender': ['Male'], 'identifier': 'Κωνσταντῖνος ὁ Διογένης',
                              'descriptor': 'Konstantinos Diogenes, father of Romanos IV',
@@ -316,7 +326,7 @@ class GraphImportTests(unittest.TestCase):
                              'descriptor': 'Konstantinos Bodin, king of Duklja',
                              'expected_uri': make_uri('Konstantinos 102', 'https://pbw2016.kdl.kcl.ac.uk/'),
                              'secondname': {'Βοδίνῳ': {'count': 3}},
-                             'altname': {'Πέτρον ἀντὶ Κωνσταντίνου μετονομάσαντες':
+                             'altname': {'Πέτρον ἀντὶ Κωνσταντίνου μετονομάσαντες':
                                              {'count': 1,
                                               'source': 'Ἡ συνέχεια τῆς Χρονογραφίας τοῦ Ἰωάννου Σκυλίτση (Ioannes '
                                                         'Skylitzes Continuatus), Ἑταιρεία Μακεδονικῶν Σπουδῶν, Ιδρυμα '
@@ -355,11 +365,13 @@ class GraphImportTests(unittest.TestCase):
     # where the boulloterion title is f"Boulloterion of {boulloterion.title}" from the database
     # To add expected_uri fields, the database title field must be queried for each boulloterionKey
     td_boulloterions = {
-        112: {'inscription': 'Κωνσταντῖνος πρόεδρος δομέστικος / τῶν σχολῶν τῆς ᾿Ανατολῆς καὶ δοὺξ ᾿Αντιοχείας',
+        112: {'identifier': 'Boulloterion of Konstantinos, proedros domestikos of the scholai of the Orient and doux of Antioch',
+              'inscription': 'Κωνσταντῖνος πρόεδρος δομέστικος / τῶν σχολῶν τῆς ᾿Ανατολῆς καὶ δοὺξ ᾿Αντιοχείας',
               'seals': {'1008-8-2706': 'Vienna, private collection of Prof. Werner Seibt'}, 'sources': {
                 'Seibt, BBÖ I': 'W. Seibt, Die byzantinischen Bleisiegel in Österreich I. Teil, Kaiserhof, Vienna 1978 [reviewed by V. Šandrovskaja and I.V.Sokolova in Byzantinoslavica 41 (1980), 251-255]',
                 'Wassiliou - Seibt BBÖ II ': 'A.-K. Wassiliou - W. Seibt, Die byzantinischen Bleisiegel in Österreich, 2. Teil: Zentral- und Provinzialverwaltung, Vienna 2003'}},
-        114: {'inscription': 'Κύριε βοήθει τῷ σῷ δούλῳ / ᾿Ιγνατίῳ μοναχῷ τῷ καίσαρι',
+        114: {'identifier': 'Boulloterion of Ignatios Kaisar, monk (type 1)',
+              'inscription': 'Κύριε βοήθει τῷ σῷ δούλῳ / ᾿Ιγνατίῳ μοναχῷ τῷ καίσαρι',
               'auth': 'Jeffreys, Michael J.; Karágiṓrgou, ́Olga',
               'seals': {'21-398-187': 'Vienna, Kunsthistorisches Museum, Münzkabinett',
                         '29-1084-188': 'Cambridge, Mass., Fogg Art Museum',
@@ -373,7 +385,8 @@ class GraphImportTests(unittest.TestCase):
                 'Zacos - Veglery': 'G. Zacos and A. Veglery, Byzantine Lead Seals I, Basel',
                 'Stavrakos': 'Ch. Stavrakos, Die byzantinischen Bleisiegel mit Familiennamen aus der Sammlung des Numismatischen Museums Athen, Wiesbaden 2000 [reviewed by Cl. Sode in Byzantinische Zeitschrift 95 (2002), 168-170 and J. Nesbitt in Speculum 77 (2002), 996-998]',
                 'Iashvili - Seibt': 'I. Iashvili - W. Seibt, "Byzantinische Siegel aus Petra in Westgeorgien", Studies in Byzantine Sigillography 9, pp. 1-9'}},
-        271: {'inscription': 'Μήτηρ Θεοῦ. / Θεοτόκε βοήθει τῷ σῷ δούλῳ ᾿Ιωάννῃ μοναχῷ καὶ ἀρχιεπισκόπῳ πάσης Βουλγαρίας',
+        271: {'identifier': 'Boulloterion of Ioannes, monk and archbishop of all Bulgaria (type 1)',
+              'inscription': 'Μήτηρ Θεοῦ. / Θεοτόκε βοήθει τῷ σῷ δούλῳ ᾿Ιωάννῃ μοναχῷ καὶ ἀρχιεπισκόπῳ πάσης Βουλγαρίας',
               'auth': 'Jeffreys, Michael J.; Karágiṓrgou, ́Olga',
               'seals': {'5-5308-463': 'Washington, Dumbarton Oaks Research Library and Collection: 58 series',
                         '29-1035-464': 'Cambridge, Mass., Fogg Art Museum',
@@ -383,34 +396,37 @@ class GraphImportTests(unittest.TestCase):
                   'Laurent, Corpus V.2': "V. Laurent, Le Corpus des Sceaux de l'empire byzantin, V.2, L'Église, Paris 1965 [reviewed by V. Grumel in Byzantinische Zeitschrift 61 (1968), 129; W. Seibt in Byzantinoslavica 35 (1974), 73-84]",
                   'Laurent, Corpus V.3': "V. Laurent, Le Corpus des Sceaux de l'empire byzantin, V.3, L'Église: Supplément, Paris 1972 [reviewed by W. Seibt in Byzantinoslavica 35 (1974), 73-84 and by N. Oikonomides in Speculum 49 (1974), 746-7]",
                   'Jordanov, Corpus I': 'I. Jordanov, Corpus of Byzantine Seals from Bulgaria, vol. 1: Byzantine Seals with Geographical Names, Sofia 2003 [reviewed by W. Seibt in Byzantinische Zeitschrift 98, 2005, pp. 129-133]'}},
-        272: {
-            'inscription': '[Μήτηρ Θεοῦ]. / Θεοτόκε βοήθει τῷ σῷ δούλῳ ᾿Ιωάννῃ μοναχῷ καὶ ἀρχιεπισκόπῳ πάσης Βουλγαρίας',
-            'seals': {'4-4701-465': 'Washington, Dumbarton Oaks Research Library and Collection: 55 series'}, 'sources': {
-                'Nesbitt - Oikonomides I': 'J. Nesbitt and N. Oikonomides, Catalogue of Byzantine Seals at Dumbarton Oaks and in the Fogg Museum of Art 1: Italy, North of the Balkans, North of the Black Sea, Washington D.C. 1991 [reviewed by W. Seibt in Byzantinische Zeitschrift 84/85 (1991), 548-5'}},
-        283: {'inscription': 'Κύριε βοήθει τῷ σῷ δούλῳ Κωνσταντίνῳ / πατρικίῳ καὶ στρατηγῷ Σερβίας τῷ Διογένῃ',
+        272: {'identifier': 'Boulloterion of Ioannes, monk and archbishop of all Bulgaria (type 2)',
+              'inscription': '[Μήτηρ Θεοῦ]. / Θεοτόκε βοήθει τῷ σῷ δούλῳ ᾿Ιωάννῃ μοναχῷ καὶ ἀρχιεπισκόπῳ πάσης Βουλγαρίας',
+              'seals': {'4-4701-465': 'Washington, Dumbarton Oaks Research Library and Collection: 55 series'}, 'sources': {
+                  'Nesbitt - Oikonomides I': 'J. Nesbitt and N. Oikonomides, Catalogue of Byzantine Seals at Dumbarton Oaks and in the Fogg Museum of Art 1: Italy, North of the Balkans, North of the Black Sea, Washington D.C. 1991 [reviewed by W. Seibt in Byzantinische Zeitschrift 84/85 (1991), 548-5'}},
+        283: {'identifier': 'Boulloterion of Konstantinos Diogenes, (patrikios?) and strategos of Serbia',
+              'inscription': 'Κύριε βοήθει τῷ σῷ δούλῳ Κωνσταντίνῳ / πατρικίῳ καὶ στρατηγῷ Σερβίας τῷ Διογένῃ',
               'seals': {'29-562-480': 'Cambridge, Mass., Fogg Art Museum'}, 'sources': {
                 'Nesbitt - Oikonomides I': 'J. Nesbitt and N. Oikonomides, Catalogue of Byzantine Seals at Dumbarton Oaks and in the Fogg Museum of Art 1: Italy, North of the Balkans, North of the Black Sea, Washington D.C. 1991 [reviewed by W. Seibt in Byzantinische Zeitschrift 84/85 (1991), 548-5',
                 'Laurent, Serbie': 'V. Laurent, "La thème byzantine de Serbie au XIe siècle", Revue des Études Byzantines 15, 1957'}},
-        1406: {'inscription': '῾Ο ἅγιος Νικόλαος. / Κύριε βοήθει τῷ σῷ δούλῳ Νικήτᾳ καὶ ἀνθρώπῳ τοῦ εὐτυχεστάτου καίσαρος',
+        1406: {'identifier': 'Boulloterion of Niketas, man of the kaisar',
+               'inscription': '῾Ο ἅγιος Νικόλαος. / Κύριε βοήθει τῷ σῷ δούλῳ Νικήτᾳ καὶ ἀνθρώπῳ τοῦ εὐτυχεστάτου καίσαρος',
                'auth': 'Karágiṓrgou, ́Olga',
                'seals': {'1119-297-5297': 'Sale Catalogue: Spink: October 6, 1999'}, 'sources': {
                 'Zacos II': 'G. Zacos, Byzantine Lead Seals II, compiled and edited by J.W. Nesbitt, Bern 1984 [reviewed by H. Hunger in Jahrbuch der Österreichischen Byzantinistik 36 (1986), 333-339 and by N. Oikonomides, "A propos d\'une nouvelle publication de sceaux byzantins", Re'}},
-        2216: {
-            'inscription': 'Μιχαήλ. / ῞Ορα σφραγίδα πρωτοπροέδρου Σίδης',
-            'auth': 'Jeffreys, Michael J.; Karágiṓrgou, ́Olga',
-            'seals': {'29-1333-2607': 'Cambridge, Mass., Fogg Art Museum',
-                      '5-194-2608': 'Washington, Dumbarton Oaks Research Library and Collection: 58 series',
-                      '4-4993-2609': 'Washington, Dumbarton Oaks Research Library and Collection: 55 series',
-                      '14-143-2610': 'Athens, Nomismatikon Mouseion, Main collection',
-                      '2-213-2611': 'Paris, Institut Français d’études byzantines',
-                      '2-213-2612': 'Paris, Institut Français d’études byzantines',
-                      '1012-0-9968': 'Étampes, Thierry collection'},
-            'sources': {
-                'Nesbitt - Oikonomides II': 'J. Nesbitt and N. Oikonomides,  Catalogue of Byzantine Seals at Dumbarton Oaks and in the Fogg Museum of Art 2: South of the Balkans, the Islands, South of Asia Minor, Washington D.C. 1994 [reviewed by W. Seibt in Byzantinische Zeitschrift 90 (1997), 460-',
-                'Laurent, Corpus V.1': "V. Laurent, Le Corpus des Sceaux de l'empire byzantin, V.1, L'Église, Paris 1963 [reviewed by V. Grumel in Byzantinische Zeitschrift 59 (1966), 392-396 and by W. Seibt in Byzantinoslavica 35 (1974), 73-84]",
-                'Konstantopoulos, Nom. Mous.': 'K.M. Konstantopoulos, Byzantiaka molyvdoboulla tou en Athenais Ethnikou Nomismatikou Mouseiou, Athens 1917',
-                'Laurent, Corpus V.3': "V. Laurent, Le Corpus des Sceaux de l'empire byzantin, V.3, L'Église: Supplément, Paris 1972 [reviewed by W. Seibt in Byzantinoslavica 35 (1974), 73-84 and by N. Oikonomides in Speculum 49 (1974), 746-7]"}},
-        2217: {'inscription': 'Μιχαήλ. / Σφραγὶς προέδρου τῆς Σίδης ὑπερτίμου',
+        2216: {'identifier': 'Boulloterion of (Ioannes), protoproedros metropolitan of Side',
+               'inscription': 'Μιχαήλ. / ῞Ορα σφραγίδα πρωτοπροέδρου Σίδης',
+               'auth': 'Jeffreys, Michael J.; Karágiṓrgou, ́Olga',
+               'seals': {'29-1333-2607': 'Cambridge, Mass., Fogg Art Museum',
+                         '5-194-2608': 'Washington, Dumbarton Oaks Research Library and Collection: 58 series',
+                         '4-4993-2609': 'Washington, Dumbarton Oaks Research Library and Collection: 55 series',
+                         '14-143-2610': 'Athens, Nomismatikon Mouseion, Main collection',
+                         '2-213-2611': 'Paris, Institut Français d’études byzantines',
+                         '2-213-2612': 'Paris, Institut Français d’études byzantines',
+                         '1012-0-9968': 'Étampes, Thierry collection'},
+               'sources': {
+                   'Nesbitt - Oikonomides II': 'J. Nesbitt and N. Oikonomides,  Catalogue of Byzantine Seals at Dumbarton Oaks and in the Fogg Museum of Art 2: South of the Balkans, the Islands, South of Asia Minor, Washington D.C. 1994 [reviewed by W. Seibt in Byzantinische Zeitschrift 90 (1997), 460-',
+                   'Laurent, Corpus V.1': "V. Laurent, Le Corpus des Sceaux de l'empire byzantin, V.1, L'Église, Paris 1963 [reviewed by V. Grumel in Byzantinische Zeitschrift 59 (1966), 392-396 and by W. Seibt in Byzantinoslavica 35 (1974), 73-84]",
+                   'Konstantopoulos, Nom. Mous.': 'K.M. Konstantopoulos, Byzantiaka molyvdoboulla tou en Athenais Ethnikou Nomismatikou Mouseiou, Athens 1917',
+                   'Laurent, Corpus V.3': "V. Laurent, Le Corpus des Sceaux de l'empire byzantin, V.3, L'Église: Supplément, Paris 1972 [reviewed by W. Seibt in Byzantinoslavica 35 (1974), 73-84 and by N. Oikonomides in Speculum 49 (1974), 746-7]"}},
+        2217: {'identifier': 'Boulloterion of Ioannes, metropolitan of Side and hypertimos',
+               'inscription': 'Μιχαήλ. / Σφραγὶς προέδρου τῆς Σίδης ὑπερτίμου',
                'seals': {'5-1149-2613': 'Washington, Dumbarton Oaks Research Library and Collection: 58 series',
                          '5-3647-2614': 'Washington, Dumbarton Oaks Research Library and Collection: 58 series',
                          '21-249-2615': 'Vienna, Kunsthistorisches Museum, Münzkabinett',
@@ -419,100 +435,114 @@ class GraphImportTests(unittest.TestCase):
                    'Nesbitt - Oikonomides II': 'J. Nesbitt and N. Oikonomides,  Catalogue of Byzantine Seals at Dumbarton Oaks and in the Fogg Museum of Art 2: South of the Balkans, the Islands, South of Asia Minor, Washington D.C. 1994 [reviewed by W. Seibt in Byzantinische Zeitschrift 90 (1997), 460-',
                    'Pančenko IRAIK 8': 'B.A. Pančenko, Kollekcii Russkago Archeologičeskago Instituta v Konstantinopolě. Katalog molivdovulov, Sofia 1908 (repr. from Izvestija Russkago Archeologičeskago Instituta v Konstantinopolě 8 (1903), 199-246)',
                    'Laurent, Corpus V.1': "V. Laurent, Le Corpus des Sceaux de l'empire byzantin, V.1, L'Église, Paris 1963 [reviewed by V. Grumel in Byzantinische Zeitschrift 59 (1966), 392-396 and by W. Seibt in Byzantinoslavica 35 (1974), 73-84]"}},
-        2218: {'inscription': 'Μιχαήλ. / Κύριε βοήθει ᾿Ιωάννῃ μητροπολίτῃ Σίδης καὶ πρωτοσυγκέλλῳ',
+        2218: {'identifier': 'Boulloterion of Ioannes, metropolitan of Side and protosynkellos',
+               'inscription': 'Μιχαήλ. / Κύριε βοήθει ᾿Ιωάννῃ μητροπολίτῃ Σίδης καὶ πρωτοσυγκέλλῳ',
                'auth': 'Jeffreys, Michael J.; Karágiṓrgou, ́Olga',
                'seals': {'4-4845-2617': 'Washington, Dumbarton Oaks Research Library and Collection: 55 series'}, 'sources': {
                 'Laurent, Corpus V.3': "V. Laurent, Le Corpus des Sceaux de l'empire byzantin, V.3, L'Église: Supplément, Paris 1972 [reviewed by W. Seibt in Byzantinoslavica 35 (1974), 73-84 and by N. Oikonomides in Speculum 49 (1974), 746-7]",
                 'Nesbitt - Oikonomides II': 'J. Nesbitt and N. Oikonomides,  Catalogue of Byzantine Seals at Dumbarton Oaks and in the Fogg Museum of Art 2: South of the Balkans, the Islands, South of Asia Minor, Washington D.C. 1994 [reviewed by W. Seibt in Byzantinische Zeitschrift 90 (1997), 460-'}},
-        2566: {
-            'inscription': 'Μιχαὴλ ὁ ᾿Αρχάγγελος | ὁ στρατηλάτης. | ῾Ο ἅγιος Δημήτριος. / Κύριε βοήθει τῷ σῷ δούλῳ ᾿Ιωάννῃ νωβελλισσίμῳ πρωτοβεστιαρίῳ καὶ μεγάλῳ δομεστίκῳ τῶν σχολῶν τῆς ᾿Ανατολῆς',
-            'seals': {'5-3248-2914': 'Washington, Dumbarton Oaks Research Library and Collection: 58 series'}, 'sources': {
-                'Laurent, Corpus II': "V. Laurent, Le Corpus des Sceaux de l'empire byzantin, II, L'administration centrale, Paris 1981 [reviewed by J. Nesbitt in Speculum 58 (1983), 771-772, and by W. Seibt in Jahrbuch der Österreichischen Byzantinistik 26 (1977), 325]",
-                'Nesbitt - Oikonomides III': 'J. Nesbitt and N. Oikonomides, Catalogue of Byzantine Seals at Dumbarton Oaks and in the Fogg Museum of Art 3: West, Northwest and Central Asia Minor and the Orient, Washington D.C. 1996 [reviewed by W. Seibt in Byzantinische Zeitschrift 92 (1999), 538-54',
-                'Cheynet, Par St Georges': 'J.-Cl. Cheynet, Par St Georges, par St Michel, Travaux et Mémoires 14, 2002, pp. 114-134'}},
-        2567: {
-            'inscription': '῾Ο ᾿Αρχάγγελος Μιχαὴλ ὁ Χωνιάτης. / Κύριε βοήθει ᾿Ιωάννῃ νωβελλισσίμῳ πρωτοβεστιαρίῳ καὶ μεγάλῳ δομεστίκῳ τῶν σχολῶν τῆς ᾿Ανατολῆς',
-            'seals': {'3-1085-2913': 'Washington, Dumbarton Oaks Research Library and Collection: 47 series'}, 'sources': {
-                'Laurent, Corpus II': "V. Laurent, Le Corpus des Sceaux de l'empire byzantin, II, L'administration centrale, Paris 1981 [reviewed by J. Nesbitt in Speculum 58 (1983), 771-772, and by W. Seibt in Jahrbuch der Österreichischen Byzantinistik 26 (1977), 325]",
-                'Nesbitt - Oikonomides III': 'J. Nesbitt and N. Oikonomides, Catalogue of Byzantine Seals at Dumbarton Oaks and in the Fogg Museum of Art 3: West, Northwest and Central Asia Minor and the Orient, Washington D.C. 1996 [reviewed by W. Seibt in Byzantinische Zeitschrift 92 (1999), 538-54'}},
-        2625: {
-            'inscription': 'Κύριε βοήθει τῷ σῷ δούλῳ ᾿Ανδρονίκῳ πρωτοπροέδρῳ καὶ / στρατηγῷ τῶν Θρᾳκησίων τῷ ἀνθρώπῳ καίσαρος τοῦ Δούκα',
-            'seals': {'5-1111-2661': 'Washington, Dumbarton Oaks Research Library and Collection: 58 series'}, 'sources': {
-                'Nesbitt - Oikonomides III': 'J. Nesbitt and N. Oikonomides, Catalogue of Byzantine Seals at Dumbarton Oaks and in the Fogg Museum of Art 3: West, Northwest and Central Asia Minor and the Orient, Washington D.C. 1996 [reviewed by W. Seibt in Byzantinische Zeitschrift 92 (1999), 538-54'}},
-        2799: {
-            'inscription': 'Κύριε βοήθει τῷ σῷ δούλῳ Κωνσταντίνῳ πατρικίῳ / πραιποσίτῳ βεστάρχῃ καὶ δομεστίκῳ τῆ~ ᾿Ανατολῆ~',
-            'seals': {'29-1498-2912': 'Cambridge, Mass., Fogg Art Museum'}, 'sources': {
-                'Nesbitt - Oikonomides III': 'J. Nesbitt and N. Oikonomides, Catalogue of Byzantine Seals at Dumbarton Oaks and in the Fogg Museum of Art 3: West, Northwest and Central Asia Minor and the Orient, Washington D.C. 1996 [reviewed by W. Seibt in Byzantinische Zeitschrift 92 (1999), 538-54',
-                'Wassiliou - Seibt BBÖ II ': 'A.-K. Wassiliou - W. Seibt, Die byzantinischen Bleisiegel in Österreich, 2. Teil: Zentral- und Provinzialverwaltung, Vienna 2003'}},
-        2991: {
-            'inscription': '῾Ο ἅγιος Νικόλαος. / ΙΒ Κύριε βοήθει τῷ σῷ δούλῳ ᾿Ιωάννῃ μοναχῷ καὶ ὀρφανοτρόφῳ',
-            'seals': {'5-861-5401': 'Washington, Dumbarton Oaks Research Library and Collection: 58 series',
-                      '29-2967-5402': 'Cambridge, Mass., Fogg Art Museum'},
-            'sources': {'Zacos - Veglery': 'G. Zacos and A. Veglery, Byzantine Lead Seals I, Basel',
-                        'Nesbitt, Orphanotrophos': 'J. Nesbitt, "The orphanotrophos: some observations on the history of the office in the light of seals", Studies in Byzantine Sigillography 8 (2003), pp. 51-61'}},
-        2992: {'inscription': '῾Ο ἅγιος Νικόλαος. / Κύριε βοήθει τῷ σῷ δούλῳ ᾿Ιωάννῃ μοναχῷ καὶ ὀρφανοτρόφῳ',
+        2566: {'identifier': 'Boulloterion of Ioannes, nobelissimos protovestiarios and megas domestikos of the scholai of Orient (type 2)',
+               'inscription': 'Μιχαὴλ ὁ ᾿Αρχάγγελος | ὁ στρατηλάτης. | ῾Ο ἅγιος Δημήτριος. / Κύριε βοήθει τῷ σῷ δούλῳ ᾿Ιωάννῃ νωβελλισσίμῳ πρωτοβεστιαρίῳ καὶ μεγάλῳ δομεστίκῳ τῶν σχολῶν τῆς ᾿Ανατολῆς',
+               'seals': {'5-3248-2914': 'Washington, Dumbarton Oaks Research Library and Collection: 58 series'}, 'sources': {
+                   'Laurent, Corpus II': "V. Laurent, Le Corpus des Sceaux de l'empire byzantin, II, L'administration centrale, Paris 1981 [reviewed by J. Nesbitt in Speculum 58 (1983), 771-772, and by W. Seibt in Jahrbuch der Österreichischen Byzantinistik 26 (1977), 325]",
+                   'Nesbitt - Oikonomides III': 'J. Nesbitt and N. Oikonomides, Catalogue of Byzantine Seals at Dumbarton Oaks and in the Fogg Museum of Art 3: West, Northwest and Central Asia Minor and the Orient, Washington D.C. 1996 [reviewed by W. Seibt in Byzantinische Zeitschrift 92 (1999), 538-54',
+                   'Cheynet, Par St Georges': 'J.-Cl. Cheynet, Par St Georges, par St Michel, Travaux et Mémoires 14, 2002, pp. 114-134'}},
+        2567: {'identifier': 'Boulloterion of Ioannes, nobelissimos protovestiarios and megas domestikos of the scholai of Orient (type 1)',
+               'inscription': '῾Ο ᾿Αρχάγγελος Μιχαὴλ ὁ Χωνιάτης. / Κύριε βοήθει ᾿Ιωάννῃ νωβελλισσίμῳ πρωτοβεστιαρίῳ καὶ μεγάλῳ δομεστίκῳ τῶν σχολῶν τῆς ᾿Ανατολῆς',
+               'seals': {'3-1085-2913': 'Washington, Dumbarton Oaks Research Library and Collection: 47 series'}, 'sources': {
+                   'Laurent, Corpus II': "V. Laurent, Le Corpus des Sceaux de l'empire byzantin, II, L'administration centrale, Paris 1981 [reviewed by J. Nesbitt in Speculum 58 (1983), 771-772, and by W. Seibt in Jahrbuch der Österreichischen Byzantinistik 26 (1977), 325]",
+                   'Nesbitt - Oikonomides III': 'J. Nesbitt and N. Oikonomides, Catalogue of Byzantine Seals at Dumbarton Oaks and in the Fogg Museum of Art 3: West, Northwest and Central Asia Minor and the Orient, Washington D.C. 1996 [reviewed by W. Seibt in Byzantinische Zeitschrift 92 (1999), 538-54'}},
+        2625: {'identifier': 'Boulloterion of Andronikos, protoproedros and strategos of Thrakesion, man of the kaisar (Ioannes) Doukas',
+               'inscription': 'Κύριε βοήθει τῷ σῷ δούλῳ ᾿Ανδρονίκῳ πρωτοπροέδρῳ καὶ / στρατηγῷ τῶν Θρᾳκησίων τῷ ἀνθρώπῳ καίσαρος τοῦ Δούκα',
+               'seals': {'5-1111-2661': 'Washington, Dumbarton Oaks Research Library and Collection: 58 series'}, 'sources': {
+                   'Nesbitt - Oikonomides III': 'J. Nesbitt and N. Oikonomides, Catalogue of Byzantine Seals at Dumbarton Oaks and in the Fogg Museum of Art 3: West, Northwest and Central Asia Minor and the Orient, Washington D.C. 1996 [reviewed by W. Seibt in Byzantinische Zeitschrift 92 (1999), 538-54'}},
+        2799: {'identifier': 'Boulloterion of Konstantinos, patrikios praipositos vestarches and domestikos of Orient',
+               'inscription': 'Κύριε βοήθει τῷ σῷ δούλῳ Κωνσταντίνῳ πατρικίῳ / πραιποσίτῳ βεστάρχῃ καὶ δομεστίκῳ τῆ~ ᾿Ανατολῆ~',
+               'seals': {'29-1498-2912': 'Cambridge, Mass., Fogg Art Museum'}, 'sources': {
+                   'Nesbitt - Oikonomides III': 'J. Nesbitt and N. Oikonomides, Catalogue of Byzantine Seals at Dumbarton Oaks and in the Fogg Museum of Art 3: West, Northwest and Central Asia Minor and the Orient, Washington D.C. 1996 [reviewed by W. Seibt in Byzantinische Zeitschrift 92 (1999), 538-54',
+                   'Wassiliou - Seibt BBÖ II ': 'A.-K. Wassiliou - W. Seibt, Die byzantinischen Bleisiegel in Österreich, 2. Teil: Zentral- und Provinzialverwaltung, Vienna 2003'}},
+        2991: {'identifier': 'Boulloterion of Ioannes, monk and orphanotrophos (type 1)',
+               'inscription': '῾Ο ἅγιος Νικόλαος. / ΙΒ Κύριε βοήθει τῷ σῷ δούλῳ ᾿Ιωάννῃ μοναχῷ καὶ ὀρφανοτρόφῳ',
+               'seals': {'5-861-5401': 'Washington, Dumbarton Oaks Research Library and Collection: 58 series',
+                         '29-2967-5402': 'Cambridge, Mass., Fogg Art Museum'},
+               'sources': {'Zacos - Veglery': 'G. Zacos and A. Veglery, Byzantine Lead Seals I, Basel',
+                           'Nesbitt, Orphanotrophos': 'J. Nesbitt, "The orphanotrophos: some observations on the history of the office in the light of seals", Studies in Byzantine Sigillography 8 (2003), pp. 51-61'}},
+        2992: {'identifier': 'Boulloterion of Ioannes, monk and orphanotrophos (type 2)',
+               'inscription': '῾Ο ἅγιος Νικόλαος. / Κύριε βοήθει τῷ σῷ δούλῳ ᾿Ιωάννῃ μοναχῷ καὶ ὀρφανοτρόφῳ',
                'seals': {'1004-0-5403': 'Private collection: Basel, G. Zacos (largely dispersed)',
                          '20-2127-8893': 'St Petersburg, Hermitage'},
                'sources': {'Zacos - Veglery': 'G. Zacos and A. Veglery, Byzantine Lead Seals I, Basel',
                            'Schlumberger, Sigillographie': "G. Schlumberger, Sigillographie de l'empire byzantin, Paris 1884",
                            'Schlumberger, Mélanges': "G. Schlumberger, Mélanges d'archéologie byzantine, Paris 1895 [= extract from Revue des Études grecques 2 (1889), 245-59; 4 (1891), 111-42 and 7 (1894), 319-336]",
                            'Stepanova, St Nicholas': 'E. Stepanova, "The image of St Nicholas on Byzantine seals", Studies in Byzantine Sigillography 9 (2006), pp. 185-195'}},
-        2993: {'inscription': '῾Ο ἅγιος Νικόλαος. / Κύριε βοήθει τῷ σῷ δούλῳ ᾿Ιωάννῃ μοναχῷ καὶ ὀρφανοτρόφῳ',
+        2993: {'identifier': 'Boulloterion of Ioannes, monk and orphanotrophos (type 3)',
+               'inscription': '῾Ο ἅγιος Νικόλαος. / Κύριε βοήθει τῷ σῷ δούλῳ ᾿Ιωάννῃ μοναχῷ καὶ ὀρφανοτρόφῳ',
                'seals': {'1004-0-5404': 'Private collection: Basel, G. Zacos (largely dispersed)',
                          '1004-0-5405': 'Private collection: Basel, G. Zacos (largely dispersed)',
                          '1004-0-5406': 'Private collection: Basel, G. Zacos (largely dispersed)',
                          '1004-0-5407': 'Private collection: Basel, G. Zacos (largely dispersed)',
                          '1004-0-5408': 'Private collection: Basel, G. Zacos (largely dispersed)'},
                'sources': {'Zacos - Veglery': 'G. Zacos and A. Veglery, Byzantine Lead Seals I, Basel'}},
-        2996: {'inscription': 'Κύριε βοήθει τῷ σῷ δούλῳ Κωνσταντίνῳ / τῷ λαμπροτάτῳ νωβελλισίμῳ',
+        2996: {'identifier': 'Boulloterion of Konstantinos nobelissimos',
+               'inscription': 'Κύριε βοήθει τῷ σῷ δούλῳ Κωνσταντίνῳ / τῷ λαμπροτάτῳ νωβελλισίμῳ',
                'seals': {'1004-0-5413': 'Private collection: Basel, G. Zacos (largely dispersed)'},
                'sources': {'Zacos - Veglery': 'G. Zacos and A. Veglery, Byzantine Lead Seals I, Basel'}},
-        3000: {'inscription': 'Θεοτόκε βοήθει τῷ σῷ δούλῳ / ´᾿Ιωάννῃ τῷ εὐτυχεστάτῳ καίσαρι',
+        3000: {'identifier': 'Boulloterion of Ioannes Doukas, kaisar (type 1)',
+               'inscription': 'Θεοτόκε βοήθει τῷ σῷ δούλῳ / ´᾿Ιωάννῃ τῷ εὐτυχεστάτῳ καίσαρι',
                'seals': {'1004-0-6777': 'Private collection: Basel, G. Zacos (largely dispersed)',
                          '1004-0-6778': 'Private collection: Basel, G. Zacos (largely dispersed)',
                          '1004-0-6779': 'Private collection: Basel, G. Zacos (largely dispersed)',
                          '1004-0-6780': 'Private collection: Basel, G. Zacos (largely dispersed)',
                          '39-859-6782': 'Paris, Bibliotheque nationale'},
                'sources': {'Zacos - Veglery': 'G. Zacos and A. Veglery, Byzantine Lead Seals I, Basel'}},
-        3001: {'inscription': 'Θεοτόκε βοήθει τῷ σῷ δούλῳ / ´᾿Ιωάννῃ τῷ εὐτυχεστάτῳ καίσαρι',
+        3001: {'identifier': 'Boulloterion of Ioannes Doukas, kaisar (type 2)',
+               'inscription': 'Θεοτόκε βοήθει τῷ σῷ δούλῳ / ´᾿Ιωάννῃ τῷ εὐτυχεστάτῳ καίσαρι',
                'seals': {'1004-0-6781': 'Private collection: Basel, G. Zacos (largely dispersed)'},
                'sources': {'Zacos - Veglery': 'G. Zacos and A. Veglery, Byzantine Lead Seals I, Basel'}},
-        3002: {'inscription': 'Θεοτόκε βοήθει τῷ σῷ δούλῳ / ´᾿Ιωάννῃ τῷ εὐτυχεστάτῳ καίσαρι',
+        3002: {'identifier': 'Boulloterion of Ioannes Doukas, kaisar (type 3)',
+               'inscription': 'Θεοτόκε βοήθει τῷ σῷ δούλῳ / ´᾿Ιωάννῃ τῷ εὐτυχεστάτῳ καίσαρι',
                'seals': {'1004-0-6783': 'Private collection: Basel, G. Zacos (largely dispersed)'},
                'sources': {'Zacos - Veglery': 'G. Zacos and A. Veglery, Byzantine Lead Seals I, Basel'}},
-        3003: {'inscription': 'Θεοτόκε βοήθει τῷ σῷ δούλῳ / ´᾿Ιωάννῃ τῷ εὐτυχεστάτῳ καίσαρι',
+        3003: {'identifier': 'Boulloterion of Ioannes Doukas, kaisar (type 4)',
+               'inscription': 'Θεοτόκε βοήθει τῷ σῷ δούλῳ / ´᾿Ιωάννῃ τῷ εὐτυχεστάτῳ καίσαρι',
                'seals': {'1004-0-6784': 'Private collection: Basel, G. Zacos (largely dispersed)'},
                'sources': {'Zacos - Veglery': 'G. Zacos and A. Veglery, Byzantine Lead Seals I, Basel'}},
-        3004: {'inscription': 'Κύριε βοήθει τῷ σῷ δούλῳ ᾿Ιωάννῃ / βασιλεοπάτορι τῷ Δούκα',
+        3004: {'identifier': 'Boulloterion of Ioannes Doukas, basileopator',
+               'inscription': 'Κύριε βοήθει τῷ σῷ δούλῳ ᾿Ιωάννῃ / βασιλεοπάτορι τῷ Δούκα',
                'seals': {'1004-0-6785': 'Private collection: Basel, G. Zacos (largely dispersed)',
                          '1004-0-6786': 'Private collection: Basel, G. Zacos (largely dispersed)',
                          '1055-43-9051': 'Khoury collection (largely purchased around Antioch and in Lebanon)'},
                'sources': {'Zacos - Veglery': 'G. Zacos and A. Veglery, Byzantine Lead Seals I, Basel',
                            'Cheynet, Collection Khoury': 'J.-Cl. Cheynet, Sceaux de la collection Khoury, Revue Numismatique 159, 2003, 419-456'}},
-        4143: {'inscription': 'Δι᾿ εὐλάβειαν οὐ φέρει θείους τύπους / ῎Αννης Κομνηνῆς ἡ σφραγὶς ἀλλὰ στίχους',
+        4143: {'identifier': 'Boulloterion of Anna Komnene',
+               'inscription': 'Δι᾿ εὐλάβειαν οὐ φέρει θείους τύπους / ῎Αννης Κομνηνῆς ἡ σφραγὶς ἀλλὰ στίχους',
                'seals': {'82-0-6052': 'Mordtmann collection'},
                'sources': {'Mordtmann, Komnenon': 'A. Mordtmann, "Molybdoboulla ton Komnenon", EPhS 13, Suppl.',
                            'Schlumberger, Sigillographie': "G. Schlumberger, Sigillographie de l'empire byzantin, Paris 1884",
                            'Schlumberger, Inédits 5': 'G. Schlumberger, "Sceaux byzantins inédits (Cinquième série)", Revue Numismatique 9 (1905), 321-354, nos. 204-295. ',
                            'Laurent, Bulles métriques': 'V. Laurent, Les bulles métriques dans la sigillographie byzantine, Athens 1932 [repr. from Hellenika 4 (1931), 191-228 (nos. 1-110) and 321-360 (nos. 111-224); Hellenika 5 (1932), 137-174 (nos. 225-331) and 389-420 (nos. 331a-423); Hellenika 6 (1933), 81-'}},
-        4941: {'inscription': '῾Ο ἅγιος Πέτρος. / ῾Ερβεβίῳ μαγίστρῳ βέστῃ καὶ στρατηλάτῃ τῆς ᾿Ανατολῆς τῷ Φραγγοπώλῳ',
+        4941: {'identifier': 'Boulloterion of Erbebios (Hervé?) Phrangopoulos, magistros vestes stratelates of Orient',
+               'inscription': '῾Ο ἅγιος Πέτρος. / ῾Ερβεβίῳ μαγίστρῳ βέστῃ καὶ στρατηλάτῃ τῆς ᾿Ανατολῆς τῷ Φραγγοπώλῳ',
                'seals': {'1044-0-7419': 'USA (private collection)'}, 'sources': {
                 'Braunlin - Nesbitt, Selections': 'M. Braunlin and J. Nesbitt, "Selections from a private collection of Byzantine bullae", Byzantion 68 (1998), 157-182'}},
-        5253: {'inscription': '῾Ο ἅγιος Γεώργιος. / Georgius regis Bodini filius',
+        5253: {'identifier': 'Boulloterion of Georgius, son of king Bodin',
+               'inscription': '῾Ο ἅγιος Γεώργιος. / Georgius regis Bodini filius',
                'seals': {'77-69-7860': 'Institute and Museum of Archaeology, Sofia',
                          '1013-0-7861': 'Bulgaria (private collection)'},
                'sources': {
                    'Jordanov, Corpus II': 'I. Jordanov, Corpus of Byzantine Seals from Bulgaria, vol. 2: Byzantine Seals with Family Names, Sofia 2006',
                    'Gerasimov, Georges': 'Gerasimov Th., "Un sceau en plomb de Georges, fils du roi Bodine". Studia Serdicensia 1, pp. 217-218',
                    'Jouroukova, Georgi Bodin': 'J. Jouroukova, "Nov oloven pečat na Georgi Bodin", Numizmatika 2, 8-13'}},
-        6463: {'inscription': 'Κύριε βοήθει τῷ σῷ δούλῳ / ᾿Ιγνατίῳ μοναχῷ τῷ Καίσαρι',
+        6463: {'identifier': 'Boulloterion of Ignatios Kaisar (?), monk (type 2)',
+               'inscription': 'Κύριε βοήθει τῷ σῷ δούλῳ / ᾿Ιγνατίῳ μοναχῷ τῷ Καίσαρι',
                'auth': 'Jeffreys, Michael J.; Karágiṓrgou, ́Olga',
                'seals': {'3-0-9707': 'Washington, Dumbarton Oaks Research Library and Collection: 47 series'}, 'sources': {
                 'Laurent, Corpus V.2': "V. Laurent, Le Corpus des Sceaux de l'empire byzantin, V.2, L'Église, Paris 1965 [reviewed by V. Grumel in Byzantinische Zeitschrift 61 (1968), 129; W. Seibt in Byzantinoslavica 35 (1974), 73-84]",
                 'Seibt, review of Laurent, Corpus V ': 'W. Seibt, review of Laurent, Corpus V, Byzantinoslavica 35 (1974), 73-84',
                 'Seibt, BBÖ I': 'W. Seibt, Die byzantinischen Bleisiegel in Österreich I. Teil, Kaiserhof, Vienna 1978 [reviewed by V. Šandrovskaja and I.V.Sokolova in Byzantinoslavica 41 (1980), 251-255]',
                 'Zacos - Veglery': 'G. Zacos and A. Veglery, Byzantine Lead Seals I, Basel'}},
-        6798: {'inscription': '[...] | Κύριε βοήθει / Κωνσταντίνῳ πατρικίῳ καὶ στρατηγῷ τῷ Διογένῃ',
+        6798: {'identifier': 'Boulloterion of Konstantinos Diogenes, patrikios and strategos',
+               'inscription': '[...] | Κύριε βοήθει / Κωνσταντίνῳ πατρικίῳ καὶ στρατηγῷ τῷ Διογένῃ',
                'seals': {'50-15178-10217': 'Regional Historical Museum, Shumen ',
                          '35-0-10218': 'Istanbul Archaological Musum'},
                'sources': {
@@ -534,7 +564,7 @@ class GraphImportTests(unittest.TestCase):
             'pbwed': 'Whitby, Mary',
             'passages': 99,
             'apassage': {'label': Literal("Introduction 1-13"),
-                         'P190': Literal("Χρονογραφία πονηθεῖσα ... ἱστοροῦσα τὰς πράξεις τῶν βασιλέων, ... καὶ ἕως τῆς ἀναρρήσεως Κωνσταντίνου τοῦ Δούκα", lang='grc')}
+                         'P190': Literal('Χρονογραφία πονηθεῖσα ... ἱστοροῦσα τὰς πράξεις τῶν βασιλέων, ... καὶ ἕως τῆς ἀναρρήσεως Κωνσταντίνου τοῦ Δούκα', lang='grc')}
         },
         # Source with narrative factoid
         'praktikon_adam': {
@@ -547,7 +577,7 @@ class GraphImportTests(unittest.TestCase):
             'pbwed': 'Papacostas, Tassos',
             'passages': 3,
             'apassage': {'label': Literal("2.20.320-323"),
-                         'P190': Literal("πιστωθὲν παρ ἐμοῦ ἐπεδόθη", lang='grc')}
+                         'P190': Literal('πιστωθὲν παρ ἐμοῦ ἐπεδόθη', lang='grc')}
         },
 
         # Source with author but no factoid
@@ -1036,7 +1066,7 @@ select distinct ?kin ?kintype where {{
                 # a4: the text belongs to a creation event
                 # a5: the creation involves our author, who carried it out.
                 sparql = f"""
-select ?poss ?authorid ?src where {{
+select ?poss ?authorid ?src ?srctext where {{
     ?a a {c.get_assertion_for_predicate('P51')} ;
         {c.star_subject} [a {c.get_label('E18')} ; {c.label_n3} ?poss ] ;
         {c.star_object} {pinfo['uri'].n3()} ;
@@ -1059,7 +1089,8 @@ select ?poss ?authorid ?src where {{
         {c.star_subject} ?creation ;
         {c.star_object} ?author .
     ?srcuri a {c.get_label('E33')} ;
-        {c.label_n3} ?src .
+        {c.label_n3} ?src ;
+        {c.get_label('P190')} ?srctext .
 }}"""
                 res = c.graph.query(sparql)
                 rowct = 0
@@ -1068,11 +1099,13 @@ select ?poss ?authorid ?src where {{
                     poss = row['poss'].toPython()
                     author = row['authorid'].toPython()
                     src = row['src'].toPython()
+                    srctext = row['srctext'].toPython()
                     self.assertTrue(poss in pinfo['possession'],
                                     "Test possession is correct for %s" % person)
-                    (agent, reference) = pinfo['possession'][poss]
+                    (agent, reference, quote) = pinfo['possession'][poss]
                     self.assertEqual(agent, author, "Test possession authority is set for %s" % person)
                     self.assertEqual(reference, src, "Test possession source ref is set for %s" % person)
+                    self.assertEqual(quote, srctext, "Test possession content is set for %s" % person)
                 self.assertEqual(rowct, len(pinfo['possession'].keys()),
                                  "Test %s has the right number of possessions" % person)
 
@@ -1122,9 +1155,6 @@ SELECT ?boul ?inscr ?src ?auth WHERE {{
             self.check_class(row['boul'], 'E22B')
             self.check_class(row['inscr'], 'E34')
 
-            # The boulloterion should have a single descname that starts with 'Boulloterion'
-            descname = self.get_object(row['boul'], 'label')
-            self.assertTrue(descname.startswith('Boulloterion of'))
             # Its identity should be a PBW URL with some boulloterion ID
             boulid = int(self.get_external_id(row['boul']))
             # We should be expecting this boulloterion
@@ -1134,6 +1164,9 @@ SELECT ?boul ?inscr ?src ?auth WHERE {{
             # but we should not have seen it yet
             self.assertNotIn(boulid, found, "Boulloterion %d should not be duplicated" % boulid)
             found.add(boulid)
+            # The boulloterion should have its title
+            descname = self.get_object(row['boul'], 'label')
+            self.assertEqual(Literal(boulinfo['identifier']), descname)
             # The boulloterion should have a correct inscription (we only record the Greek)
             inscr = [v for v in c.graph.objects(row['inscr'], c.predicates['P190'])]
             self.assertEqual(1, len(inscr))
@@ -1513,11 +1546,11 @@ select (count(?r) as ?numrdg) where {{
 
         According to RELEVEN/uri_policy.md:
         - Persons: hash("Identifier / Service") where Service = https://pbw2016.kdl.kcl.ac.uk/
-        - Types (E55): hash("Column name / Term value")
-        - Births (E67): hash("Person URI / Birth")
+        - Types (E55): hash("Type class URI / Term value")
         - Deaths (E69): hash("Person URI / Death")
-        - Boulloterions (E22B): hash("Boulloterion title / https://r11.eu/")
+        - Boulloterions (E22B): hash("Type class URI / Identifier / Service") where Service = https://pbw2016.kdl.kcl.ac.uk/
         - Locations (E27): hash("Reference name / Authority")
+        - Passages (E33): hash("Publication URI / Reference [/ Text]")
         """
         c = self.constants
 
@@ -1531,20 +1564,22 @@ select (count(?r) as ?numrdg) where {{
         # Test Gender Type URIs (E55_Type for gender)
         gender_types = {'Male': 'male', 'Female': 'female', 'Eunuch': 'eunuch'}
         for display_name, term_value in gender_types.items():
-            expected_gender_uri = make_uri('gender', term_value)
+            expected_gender_uri = make_uri(c.entitylabels['C11'], term_value)
             # Find this type in the graph
             sparql = f"""
 SELECT ?type WHERE {{
     ?type a {c.get_label('C11')} ;
-          {c.entity_label.n3()} "{display_name}" .
+          {c.entity_label.n3()} "{display_name}"@en .
 }}"""
             res = list(c.graph.query(sparql))
             if res:
                 actual_gender_uri = res[0]['type']
                 self.assertEqual(expected_gender_uri, actual_gender_uri,
                                f"Gender type '{display_name}' URI should be deterministic")
+            else:
+                self.fail("There should be gender types in the data")
 
-        # Test Birth/Death event URIs
+        # Test death event URIs
         for person, pinfo in self.td_people.items():
             person_uri = pinfo['uri']  # type: ignore[misc]
             death_info = pinfo.get('death', {})
@@ -1553,16 +1588,61 @@ SELECT ?type WHERE {{
                 expected_death_uri = make_uri(str(person_uri), 'death')
                 sparql = f"""
 SELECT ?death WHERE {{
-    ?death a {c.get_label('E69')} ;
-           {c.predicates['P100'].n3()} {person_uri.n3()} .
+    ?death_ass a {c.get_assertion_for_predicate('P100')} ; 
+        {c.star_subject} ?death ;
+        {c.star_object} {person_uri.n3()} .
 }}"""
                 res = list(c.graph.query(sparql))
-                # Note: May have 0 or 1 death events depending on whether dated
-                if res:
-                    for row in res:
-                        actual_death_uri = row['death']
-                        self.assertEqual(expected_death_uri, actual_death_uri,
-                                       f"Death event for {person} should have deterministic URI")
+                self.assertEqual(1, len(res), f"Person {person} should have a death event")
+                for row in res:
+                    actual_death_uri = row['death']
+                    self.assertEqual(expected_death_uri, actual_death_uri,
+                                   f"Death event for {person} should have deterministic URI")
+
+        # Test boulloterion URIs
+        expected_boul_uris = dict()
+        for boulloterion, binfo in self.td_boulloterions.items():
+            expected_boul_uris[str(boulloterion)] = make_uri(
+                c.entitylabels['E22B'], boulloterion, c.pbw_agent)
+        sparql = f"""
+SELECT ?identifier ?boul WHERE {{
+        ?e15 a {c.get_label('E15')} ;
+        {c.star_subject} ?boul ;
+        {c.get_label('P37')} [{c.get_label('P190')} ?identifier] .
+    ?boul a {c.get_label('E22B')} .
+}}
+"""
+        res = c.graph.query(sparql)
+        self.assertLess(0, len(res), f"We should have boulloteria from the query")
+        for row in res:
+            self.assertEqual(expected_boul_uris[str(row['identifier'])], row['boul'],
+                             f"Boulloterion URI for {row['identifier']} should be deterministic")
+
+        # Test passage URIs from possession factoids
+        for person, pinfo in self.td_people.items():
+            if 'possession' not in pinfo:
+                continue
+            # Lookup the sources on the possession factoids and their associated publications
+            for poss, possinfo in pinfo['possession'].items():
+                sparql = f"""
+select ?srcuri ?edition where {{
+    ?a a {c.get_assertion_for_predicate('P51')} ;
+        {c.star_subject} [a {c.get_label('E18')} ; {c.label_n3} {Literal(poss).n3()} ] ;
+        {c.star_object} {pinfo['uri'].n3()} ;
+        {c.star_auth} ?author ;
+        ^{c.star_src} ?srcuri .
+    ?a2 a {c.get_assertion_for_predicate('R15')} ;
+        {c.star_subject} ?edition ;
+        {c.star_object} ?srcuri .
+    ?srcuri a {c.get_label('E33')} ;
+        {c.label_n3} {Literal(possinfo[1]).n3()} .
+}}"""
+                res = list(c.graph.query(sparql))
+                self.assertEqual(1, len(res), f"We should have a single passage from the query")
+                for row in res:
+                    expected_passage_uri = make_uri(str(row['edition']), possinfo[1], possinfo[2])
+                    self.assertEqual(expected_passage_uri, row['srcuri'],
+                                     f"URI for passage {possinfo[1]} should be deterministic")
 
     @unittest.skip("for now")
     def test_repeat(self):

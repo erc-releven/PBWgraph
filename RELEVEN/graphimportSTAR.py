@@ -1,6 +1,7 @@
 import argparse
 import sys
 import traceback
+import unicodedata
 
 import pbw
 import RELEVEN.PBWstarConstants
@@ -70,6 +71,12 @@ def _get_source_lang(dbobj):
         return None
 
 
+def nfc(s, broken=False):
+    # Make sure that all Unicode strings are in their NFC representation
+    if broken:
+        s = re_encode(s)
+    return None if s is None else unicodedata.normalize("NFC", str(s))
+
 def re_encode(s):
     # To be used for fields where the Unicode encoding is broken in that special MySQL way
     # cf. https://www.digitalbyzantinist.org/2014/06/17/the_mystery_of_the_character_encoding/
@@ -97,7 +104,7 @@ class graphimportSTAR:
         self.mysqlsession = smaker()
         # Are we connecting to the remote service?
         if origgraph == config.graphuri:
-            # Make the connection and let the constants module instatiate the graph with all the namespaces
+            # Make the connection and let the constants module instantiate the graph with all the namespaces
             store = sparqlstore.SPARQLUpdateStore(origgraph, origgraph + '/statements', method='POST',
                                                   auth=(config.graphuser, config.graphpw))
             # Make / retrieve the global nodes and self.constants
@@ -292,8 +299,9 @@ class graphimportSTAR:
 
         # Make the assertion(s) concerning its inscription. Mark the inscription explicitly as E33 as well as
         # E34, since we can't always rely on having inferencing
-        inscription_uri = c.make_uri(str(boul_node), boulloterion.origLText)
-        sparql_stmts = [f"""    {inscription_uri.n3()} {c.get_label('P190')} {Literal(boulloterion.origLText, 
+        boul_text = nfc(boulloterion.origLText)
+        inscription_uri = c.make_uri(str(boul_node), boul_text)
+        sparql_stmts = [f"""    {inscription_uri.n3()} {c.get_label('P190')} {Literal(boul_text, 
                                                                           lang=_get_source_lang(boulloterion)).n3()} ;
         a {c.get_label('E34')}, {c.get_label('E33')} . \n"""]
         a1, asp = self.create_assertion_sparql('boulloterion inscription', 'P128', boul_node,
@@ -356,8 +364,8 @@ class graphimportSTAR:
         source_nodes = []
         for source in pubs:
             # Fix the encoding for the entries we didn't add
-            short_name = source.shortName if source.bibKey == 816 else re_encode(source.shortName)
-            latin_bib = source.latinBib if source.bibKey == 816 else re_encode(source.latinBib)
+            short_name = source.shortName if source.bibKey == 816 else nfc(source.shortName, True)
+            latin_bib = source.latinBib if source.bibKey == 816 else nfc(source.latinBib, True)
             # Write the entry for the publication. The short name is an identifier assigned by PBW,
             # so we will record it as such.
             src_uri = c.make_uri("boulloterion source", source.bibKey, c.pbw_agent)
@@ -415,10 +423,11 @@ class graphimportSTAR:
         sourcekey = self.constants.source(factoid)  # e.g. 'Psellos Sathas 12'
         agent = self.get_viaf_agent_node(self.constants.authorities(sourcekey))
         reference_label = c.sourceref(factoid)      # e.g. '37.3-38.2'
-        sourceref_uri = (c.make_uri(str(wholesource), reference_label, factoid.origLDesc)
-                         if factoid.origLDesc
+        source_content = nfc(factoid.origLDesc)
+        sourceref_uri = (c.make_uri(str(wholesource), reference_label, source_content)
+                         if source_content
                          else c.make_uri(str(wholesource), reference_label))
-        sparql = f"""    {sourceref_uri.n3()} {c.get_label('P190')} {Literal(factoid.origLDesc).n3()} ;
+        sparql = f"""    {sourceref_uri.n3()} {c.get_label('P190')} {Literal(source_content).n3()} ;
             {c.label_n3} {Literal(reference_label).n3()} ;
             a {c.get_label('E33')} .\n"""
         a, sparql_a = self.create_assertion_sparql('a', 'R15', wholesource, sourceref_uri, agent)
@@ -532,10 +541,11 @@ class graphimportSTAR:
                     # Either way, the PBW editor will be who says this passage belongs to the edition
                     aship_authority = author if afact.factoidType == 'Authorship' else pbw_authority
                     # We have to make a sourceref node, connected to this text, for the factoid source.
-                    srcref_uri = (c.make_uri(str(publ_uri), afact.sourceRef, afact.origLDesc)
-                                  if afact.origLDesc
+                    afact_content = nfc(afact.origLDesc)
+                    srcref_uri = (c.make_uri(str(publ_uri), afact.sourceRef, afact_content)
+                                  if afact_content
                                   else c.make_uri(str(publ_uri), afact.sourceRef))
-                    sparql += f"""    {srcref_uri.n3()} {c.get_label('P190')} {Literal(afact.origLDesc, lang=_get_source_lang(afact)).n3()} ;
+                    sparql += f"""    {srcref_uri.n3()} {c.get_label('P190')} {Literal(afact_content, lang=_get_source_lang(afact)).n3()} ;
         {c.label_n3} {Literal(afact.sourceRef).n3()} ;
         a {c.get_label('E33')} .\n"""
                     aship_source_uri = srcref_uri
@@ -602,14 +612,12 @@ class graphimportSTAR:
         c = self.constants
         hash_id = identifier
         if etype == c.get_label('E22B'):
-            # Identifier is a number, thus possibly not unique
             url = URIRef(f'https://pbw2016.kdl.kcl.ac.uk/boulloterion/{identifier}/')
-            # ...so for hashing, we want to prepend 'boulloterion'.
+            # Prepend boulloterion entity class to the hash ID
             hash_id = f'{c.entitylabels['E22B']} / {identifier}'
         elif etype == c.get_label('E27'):
-            # Identifier is also a number, thus possibly not unique
             url = URIRef(f'https://pbw2016.kcl.ac.uk/location/{identifier}/')
-            # ...so for hashing, we want to use the display name, which is in this case unique.
+            # For hashing, we want to use the display name, which is unique across the PBW data.
             hash_id = dname
         elif agent == c.pbw_agent:
             # Identifier is something like 'Alexios 10102' or 'Alp Arslan 51'.
@@ -829,11 +837,11 @@ class graphimportSTAR:
                 name_en = factoid.engDesc
             if name_en == '':
                 # The name is in the origLDesc
-                name_en = factoid.origLDesc
+                name_en = nfc(factoid.origLDesc)
             if len(' '.split(name_en)) > 3:
                 warn("Could not resolve alternative name from description '%s'" % factoid.engDesc)
                 return None
-            name_ol = factoid.origLDesc
+            name_ol = nfc(factoid.origLDesc)
             olang = _get_source_lang(factoid)
             print("Adding alternative name %s (%s '%s')" % (name_en, olang, name_ol))
         else:  # factoidType is 'Second Name'
@@ -844,7 +852,7 @@ class graphimportSTAR:
                 olang = _get_source_lang(factoid.secondName) or 'grc'
             else:
                 name_en = factoid.engDesc
-                name_ol = factoid.origLDesc
+                name_ol = nfc(factoid.origLDesc)
                 olang = _get_source_lang(factoid) or 'grc'
             # print("Adding second name %s (%s '%s')" % (name_en, olang, name_ol))
 
@@ -862,7 +870,8 @@ class graphimportSTAR:
         pbwdoc = c.pbw_uri(factoid)
 
         olang = _get_source_lang(factoid) or 'grc'
-        descriptions = [Literal(factoid.replace_referents(), 'en'), Literal(factoid.origLDesc, olang)]
+        content = nfc(factoid.origLDesc)
+        descriptions = [Literal(factoid.replace_referents(), 'en'), Literal(content, olang)]
         a1, sparql = self.create_assertion_sparql('a1', 'P3', graphperson, descriptions, agent, sourcenode)
         return c.update(sparql, pbwdoc, a1)
 
@@ -907,7 +916,7 @@ class graphimportSTAR:
         olang = _get_source_lang(factoid) or 'grc'
         descriptions = [Literal(factoid.replace_referents(), 'en')]
         if len(factoid.origLDesc):
-            descriptions.append(Literal(factoid.origLDesc, olang))
+            descriptions.append(Literal(nfc(factoid.origLDesc), olang))
         desc_lines = ' ; '.join([f"{c.get_label('P190')} {x.n3()}" for x in descriptions])
 
         # Assert the description(s) that we found
